@@ -1,0 +1,54 @@
+// JP Nest Hub Manager — Apache-2.0. 인증 원문은 Script Properties에만 보관합니다.
+const DB_ID = '1J_WjTXT9CelQvxBEBpR8NEIOFHzhIx9EadJ7Kq1oXBU';
+const TABLES = {Devices:['id','name','ip','url','recastMinutes','nextCast','enabled'], Favorites:['id','name','url'], Commands:['id','deviceId','action','payload','status','createdAt','leaseUntil','attempts','result','requestId'], Schedules:['id','deviceId','url','at','repeatMinutes','enabled'], Agents:['id','lastSeen','version']};
+function setupDatabase() {
+  const db=SpreadsheetApp.openById(DB_ID);
+  Object.keys(TABLES).forEach(n=>{let s=db.getSheetByName(n); if(!s){s=db.insertSheet(n);s.appendRow(TABLES[n]);s.setFrozenRows(1);} else if(s.getRange(1,1,1,TABLES[n].length).getValues()[0].join('|')!==TABLES[n].join('|')) throw Error(n+' 시트의 열 구성이 다릅니다. 기존 자료를 확인하세요.');});
+  console.log('데이터베이스 구성 완료. 기존 시트와 데이터는 보존했습니다.');
+}
+function doGet() { return json_({ok:true,service:'JP Nest Hub Manager',version:'2.0.0'}); }
+function doPost(e) { try {if(!e||!e.postData||e.postData.contents.length>20000)throw Error('요청 크기 오류');return json_({ok:true,data:api_(JSON.parse(e.postData.contents))});}catch(err){return json_({ok:false,error:String(err.message||err)});} }
+function json_(v){return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);}
+function hash_(s){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8).map(b=>('0'+((b+256)%256).toString(16)).slice(-2)).join('');}
+function auth_(r,role){const h=PropertiesService.getScriptProperties().getProperty(role+'_KEY_SHA256');if(!h||typeof r.key!=='string'||r.key.length<32||hash_(r.key)!==h)throw Error('인증 실패: 관리자 또는 에이전트 키를 확인하세요.');}
+function rows_(n){const s=SpreadsheetApp.openById(DB_ID).getSheetByName(n);if(!s)throw Error('데이터베이스 초기화가 필요합니다.');return s.getLastRow()<2?[]:s.getRange(2,1,s.getLastRow()-1,TABLES[n].length).getValues().map(row=>Object.fromEntries(TABLES[n].map((k,i)=>[k,row[i]])));}
+function save_(n,rows){const s=SpreadsheetApp.openById(DB_ID).getSheetByName(n); if(s.getLastRow()>1)s.getRange(2,1,s.getLastRow()-1,TABLES[n].length).clearContent();if(rows.length)s.getRange(2,1,rows.length,TABLES[n].length).setValues(rows.map(r=>TABLES[n].map(k=>r[k]===undefined?'':r[k])));}
+function id_(){return Utilities.getUuid();}
+function text_(v,max){if(typeof v!=='string'||!v.trim()||v.length>max||/^[=+@\-]/.test(v))throw Error('이름 또는 입력값을 확인하세요.');return v.trim();}
+function url_(v){if(typeof v!=='string'||v.length>2048||!/^https?:\/\/[^\s/@]+(?::\d+)?(?:[/?#][^\s]*)?$/i.test(v)||/[\u0000-\u001f]/.test(v))throw Error('HTTP(S) 웹 주소를 확인하세요.');return v;}
+function ip_(v){const p=String(v).split('.').map(Number);if(p.length!==4||!/^\d+\.\d+\.\d+\.\d+$/.test(v)||p.some(x=>x<0||x>255)||!(p[0]===10||p[0]===192&&p[1]===168||p[0]===172&&p[1]>=16&&p[1]<=31))throw Error('내부 네트워크 IPv4 주소를 입력하세요.');return v;}
+function num_(v,min,max){v=Number(v);if(!Number.isFinite(v)||v<min||v>max)throw Error('숫자 범위를 확인하세요.');return v;}
+function enqueue_(commands,deviceId,action,payload,requestId){if(requestId&&commands.some(c=>c.requestId===requestId))return commands.find(c=>c.requestId===requestId).id;if(commands.filter(c=>['queued','running'].includes(c.status)).length>=100)throw Error('대기 명령이 너무 많습니다. 에이전트를 확인하세요.');const id=id_();commands.push({id,deviceId,action,payload:JSON.stringify(payload),status:'queued',createdAt:Date.now(),leaseUntil:0,attempts:0,result:'',requestId:requestId||id});return id;}
+function api_(r){
+  const agent=['poll','ack'].includes(r.action);auth_(r,agent?'AGENT':'ADMIN');
+  const lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('처리 중입니다. 잠시 후 다시 시도하세요.');
+  try {
+    let devices=rows_('Devices'),commands=rows_('Commands'),schedules=rows_('Schedules');const now=Date.now();
+    if(r.action==='state')return {devices,favorites:rows_('Favorites'),schedules,commands:commands.slice(-30).reverse(),agents:rows_('Agents'),serverTime:now};
+    if(r.action==='saveDevice') {const d=r.device||{},item={id:d.id||id_(),name:text_(d.name,60),ip:ip_(d.ip),url:d.url?url_(d.url):'',recastMinutes:num_(d.recastMinutes||0,0,1440),nextCast:0,enabled:true};const old=devices.find(x=>x.id===item.id);if(old)Object.assign(old,item);else devices.push(item);save_('Devices',devices);return item;}
+    if(r.action==='deleteDevice'){if(!devices.some(d=>d.id===r.id))throw Error('기기를 찾을 수 없습니다.');save_('Devices',devices.filter(d=>d.id!==r.id));save_('Schedules',schedules.filter(s=>s.deviceId!==r.id));commands.forEach(c=>{if(c.deviceId===r.id&&c.status==='queued')c.status='cancelled';});save_('Commands',commands);return true;}
+    if(r.action==='saveFavorite'){const favorites=rows_('Favorites'),f=r.favorite||{},item={id:f.id||id_(),name:text_(f.name,60),url:url_(f.url)};const old=favorites.find(x=>x.id===item.id);if(old)Object.assign(old,item);else favorites.push(item);save_('Favorites',favorites);return item;}
+    if(r.action==='deleteFavorite'){save_('Favorites',rows_('Favorites').filter(f=>f.id!==r.id));return true;}
+    if(r.action==='saveSchedule'){const s=r.schedule||{};if(!devices.some(d=>d.id===s.deviceId))throw Error('기기를 먼저 등록하세요.');const item={id:s.id||id_(),deviceId:s.deviceId,url:url_(s.url),at:num_(s.at,now+1000,now+366*86400000),repeatMinutes:num_(s.repeatMinutes||0,0,525600),enabled:true};if(item.repeatMinutes&&item.repeatMinutes<1)throw Error('반복은 1분 이상이어야 합니다.');const old=schedules.find(x=>x.id===item.id);if(old)Object.assign(old,item);else schedules.push(item);save_('Schedules',schedules);return item;}
+    if(r.action==='deleteSchedule'){save_('Schedules',schedules.filter(s=>s.id!==r.id));return true;}
+    if(r.action==='command'){
+      const d=devices.find(x=>x.id===r.deviceId);if(!d)throw Error('기기를 선택하세요.');if(!['cast','stop','volume','status'].includes(r.command))throw Error('지원하지 않는 명령');
+      const payload={ip:d.ip};if(r.command==='cast'){payload.url=url_(r.url);d.url=payload.url;d.recastMinutes=num_(r.recastMinutes||0,0,1440);d.nextCast=d.recastMinutes?now+d.recastMinutes*60000:0;}
+      if(r.command==='stop'){d.recastMinutes=0;d.nextCast=0;schedules.filter(s=>s.deviceId===d.id).forEach(s=>s.enabled=false);commands.filter(c=>c.deviceId===d.id&&c.status==='queued'&&c.action==='cast').forEach(c=>c.status='cancelled');save_('Schedules',schedules);}
+      if(r.command==='volume')payload.volume=num_(r.volume,0,100);
+      const id=enqueue_(commands,d.id,r.command,payload,text_(r.requestId,100));save_('Devices',devices);save_('Commands',commands);return {id};
+    }
+    if(r.action==='poll'){
+      const agents=rows_('Agents');let a=agents.find(x=>x.id==='windows');if(!a){a={id:'windows'};agents.push(a);}a.lastSeen=now;a.version='2.0.0';save_('Agents',agents);
+      commands.forEach(c=>{if(c.status==='running'&&Number(c.leaseUntil)<now){c.status='failed';c.result='실행 확인 시간이 초과되었습니다. 중복 실행 방지를 위해 자동 재시도하지 않습니다.';}});
+      const pending=id=>commands.some(c=>c.deviceId===id&&['queued','running'].includes(c.status));
+      schedules.filter(s=>s.enabled===true&&Number(s.at)<=now).forEach(s=>{const d=devices.find(x=>x.id===s.deviceId);if(!d){s.enabled=false;return;}if(!pending(d.id)){enqueue_(commands,d.id,'cast',{ip:d.ip,url:s.url},'schedule:'+s.id+':'+s.at);d.url=s.url;if(Number(s.repeatMinutes)>0)s.at=now+Number(s.repeatMinutes)*60000;else s.enabled=false;}});
+      devices.filter(d=>d.enabled===true&&Number(d.recastMinutes)>0&&d.url&&Number(d.nextCast)<=now).forEach(d=>{if(!pending(d.id)){enqueue_(commands,d.id,'cast',{ip:d.ip,url:d.url},'recast:'+d.id+':'+d.nextCast);d.nextCast=now+Number(d.recastMinutes)*60000;}});
+      const next=commands.find(c=>c.status==='queued');if(next){next.status='running';next.leaseUntil=now+120000;next.attempts=Number(next.attempts)+1;}
+      commands=commands.filter(c=>['queued','running'].includes(c.status)||now-Number(c.createdAt)<7*86400000).slice(-1000);
+      save_('Devices',devices);save_('Schedules',schedules);save_('Commands',commands);return next?{...next,payload:JSON.parse(next.payload)}:null;
+    }
+    if(r.action==='ack'){const c=commands.find(x=>x.id===r.id);if(!c)throw Error('명령을 찾을 수 없습니다.');if(c.status==='running'){c.status=r.success===true?'done':'failed';c.result=String(r.result||'').slice(0,2000);save_('Commands',commands);}return true;}
+    throw Error('알 수 없는 요청');
+  }finally{lock.releaseLock();}
+}

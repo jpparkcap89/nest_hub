@@ -1,0 +1,12 @@
+agent-config.json
+*.secret.json
+*.log
+__pycache__/
+build/
+dist/
+*.spec
+.venv/
+agent-config*.json
+*.journal.json
+*.lock
+!agent-config.example.json

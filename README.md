@@ -1,58 +1,61 @@
-# nest_hub
-Home Assistant pyscript for using Nest Hub as a dashboard
+# JP Nest Hub Manager
 
-Nest Hub is not designed to be a dashboard, but it is quite a good fit. The only problem with it is that there is no easy way to run a custom app on it (i.e. you cannot click a button on the screen to launch the dashboard). To address this issue, we can use a script to decide when to cast the dashboard to the device. The script watches the state of one or more Nest Hub devices, and cast the dashboard to them based under the configured conditions. To use this script, you need to [pyscript](https://hacs-pyscript.readthedocs.io/en/latest/) installed in your Home Assistant server. Note that Nest Hub devices may go back to the main screen after 10 minutes idle time. This can be fixed by installing [ha-catt-fix](https://github.com/swiergot/ha-catt-fix). The script is only tested on Nest Hub 2nd-gen. [DashCast](https://github.com/AlexxIT/DashCast) is required for this script.
+Nest Hub 2세대 7인치에 웹사이트를 전송하고, PC·아이폰·아이패드에서 관리하는 한국어 제어 도구입니다.
 
-The script works the best when the device is a dedicated dashboard (i.e. you don't want to use it for anything else). In this case, it will try to cast the dashboard whenever the device is not showing the dashboard. This can be relaxed by tuning the various duration in the config.
+- **관리 화면:** https://nest.cap89.com/
+- **허브 터치 화면:** https://nest.cap89.com/hub.html
+- **원본 프로젝트:** [chiahsing/nest_hub](https://github.com/chiahsing/nest_hub)
+- **라이선스:** 기존 Apache License 2.0 원문과 원본 `__init__.py`를 보존합니다.
 
-## Install
+## 작동 구조
 
-Install [pyscript](https://hacs-pyscript.readthedocs.io/en/latest/) and [DashCast](https://github.com/AlexxIT/DashCast) and [ha-catt-fix](https://github.com/swiergot/ha-catt-fix) (optional) from HACS. 
+관리 화면 → Google Apps Script → Google Sheets 명령 대기열 → 윈도우 에이전트 → CATT → Nest Hub
 
-Create a `nest_hub` folder under `/config/pyscript/apps/`, and put `__init__.py` in it. Then, in `pyscript`'s [configuration](https://hacs-pyscript.readthedocs.io/en/latest/reference.html#configuration), add the following section:
-```
-apps:
-  nest_hub:
-    dashboard_url: <your dashboard url> # you can also use !secret dashboard_url
-    off_duratoin: 0
-    entities:
-      - <entity ID of a Nest Hub device>
-      - ...
-```
+휴대폰은 PC의 내부 IP에 직접 접속하지 않습니다. 윈도우 PC와 Nest Hub는 같은 내부 네트워크에 있어야 하며, PC와 에이전트가 켜져 있어야 명령과 예약을 실행합니다. 외부에서 PC로 접속하는 포트를 열 필요가 없습니다.
 
-## Configuration
+## 제공 기능
 
-| Field | Description | Type | Default | Required |
-|-------|-------------|------|---------|----------|
-| dashboard_url | The URL to cast. | string | | Yes |
-| entities | A list of Nest Hub entities. See below. | list | | Yes |
-| enable_switch | If set, the entity ID specified in this field (usually an input_boolean) will be used to control whether the dashboard should be casted. | string | | No |
-| off_duration | If >= 0, the script will cast the dashboard to the device when its state is `off` for the specified number of seconds. Can be set to a negative number to disable the feature. If you set this field to 0, the script will aggressively cast the dashboard to the device. You may not be able to use the device for other purposes. | int | 10 | No |
-| idle_duration | If >= 0, the script will cast the dashboard to the device when its state is `idle` for the specified number of seconds. Can be set to a negative number to disable the feature. | int | 180 | No |
-| paused_duration | If >= 0, the script will cast the dashboard to the device when its state is `paused` for the specified number of seconds. Can be set to a negative number to disable the feature. | int | 180 | No |
-| dark_theme | If set, the frontend theme will be set to this value when the sun goes down. This setting applies to the whole system. | string | | No  |
-| light_theme | If set, the frontend theme will be set to this value when the sun goes up. This setting applies to the whole system. | string | | No |
-| boot_delay | The number of seconds to wait before casting if the device went offline and came back online. | int | 20 | No |
-| mute_before_recast | If true, the script will mute the device before casting. | bool | true | No |
-| restore_volume_level | If true, the script will restore the volume after casting. This only works if `mute_before_recast` is true. | bool | true | No |
-| recast_on_start | If true, the script will cast the dashboard when Home Assistant starts, or when the script is reloaded. | bool | true | No |
+- 관리자 인증, 기기 등록·삭제, 즐겨찾기 관리
+- 웹사이트 전송, 전송 종료, 음량 0~100 조절, 기기 상태 조회
+- 주기적인 자동 재전송 및 한 번/반복 예약
+- 대기·처리 중·완료·실패를 구분하는 실행 기록
+- 반응형 관리 화면, 밝은/어두운 테마, 키보드 조작
+- 허브 전용 큰 터치 메뉴와 한국 시각 시계
 
-### Specifying Entities
+전송 종료는 해당 기기의 자동 재전송과 모든 예약을 중지합니다. 실행 중인 명령은 마무리된 뒤 종료 명령을 처리합니다. PC가 꺼진 동안 지난 예약은 재연결 시 한 번 실행하며, 반복 간격은 실제 처리 시점부터 계산합니다. 정확한 초 단위 예약 시스템은 아닙니다.
 
-The entries in the entities field can be either a simple string specifying the entity ID of a Nest Hub device, or a dict specifying per-device configuration. For the second case, all of the configuration fields above can be specified, which will override the global settings. The field `entity_id` needs to be specified in the per-device configuration dict.
+## 설치 및 운영
 
-### Example
+[한국어 설치·운영 안내](GUIDE_KO.md)를 참고하세요. 소스 실행은 Python 3.11 이상과 `requirements.txt` 패키지가 필요합니다. 실행 파일을 제공받은 경우 같은 폴더에 비공개 `agent-config.json`을 두고 실행합니다.
 
-```
-apps:
-  nest_hub:
-    dashboard_url: !secret dashboard_url
-    off_duration: 0
-    mute_before_recast: true
-    restore_volume_level: false
-    entities:
-      - entity_id: media_player.nest_hub_study
-        off_duration: 10
-        restore_volume_level: true
-      - media_player.nest_hub_living_room
-```
+인증키는 공개 저장소에 넣지 마세요. 관리자 키와 에이전트 키는 서로 달라야 합니다. 서버에는 SHA-256 해시만 저장하며, 관리자 키는 웹브라우저의 메모리에만 유지합니다. 새로고침 또는 로그아웃 후 다시 로그인해야 합니다.
+
+## 파일 안내
+
+| 파일 | 역할 |
+| --- | --- |
+| `index.html`, `assets/` | 관리자 화면 |
+| `hub.html` | 인증 정보가 없는 공개 허브 터치 화면 |
+| `gas/Code.gs` | 인증·기기·예약·명령 대기열 백엔드 |
+| `agent.py` | CATT 명령 실행 및 결과 전송 |
+| `agent-config.example.json` | 비밀이 없는 설정 양식 |
+| `start-agent.bat` | 윈도우 실행 도우미 |
+| `test-backend.cjs` | 인증과 명령 처리 회귀 검사 |
+| `__init__.py` | 보존한 원본 Home Assistant 앱 |
+| `server.py` | 기존 로컬 연결 방식의 참고용 서버 |
+
+## 원본 Home Assistant 방식
+
+원본은 Nest Hub를 Home Assistant 대시보드로 사용하는 pyscript 앱입니다. 원본 코드를 변경하지 않았으며, 이번 관리자·GAS·에이전트는 별도로 추가했습니다. [원본 방식의 한국어 설명](UPSTREAM_KO.md)을 참고하세요.
+
+## 디자인과 출처
+
+CAP89를 참고한 밝은 바탕, 블루·민트·앰버 강조, 둥근 패널을 사용했습니다. CAP89 공식 배포 스킬이라고 주장하지 않습니다.
+
+[Lucian UX/UI #070 겹쳐 쌓이는 토스트](https://lucianlabs.dev/uxui-prompt/#070)를 실제 저장·오류 알림에 연결했습니다. 원본 구조·모션을 유지하고, 문구·색상·고정 위치·모바일 최대 너비를 조정했습니다. MIT 저작권 고지는 코드에 유지했습니다.
+
+## 제약
+
+사이트의 로그인·영상 DRM·팝업·브라우저 호환성에 따라 Nest Hub에서 표시되지 않을 수 있습니다. 다른 사이트로 이동한 뒤 메뉴 복귀가 필요하면 관리 화면에서 허브 시작 화면을 다시 전송하세요. 기기에서의 실제 터치 감각과 iOS Safari 검증은 각 실물 기기에서 확인해야 합니다.
+
+GAS 할당량에 영향을 받는 소규모 개인용 구성입니다. 에이전트 조회는 기본 10초 간격이며, 네트워크 장애 시 최대 60초로 늘어납니다. 실행 중 연결이 끊긴 명령은 중복 실행하지 않고 실패로 표시하므로, 실행 기록을 확인한 뒤 다시 전송하세요.

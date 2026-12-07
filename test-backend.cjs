@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),crypto=require('node:crypto');
+const tables={};const props={ADMIN_KEY_SHA256:crypto.createHash('sha256').update('a'.repeat(40)).digest('hex'),AGENT_KEY_SHA256:crypto.createHash('sha256').update('b'.repeat(40)).digest('hex')};
+function sheet(name){return {getLastRow:()=>tables[name].length,appendRow:r=>tables[name].push(r),setFrozenRows(){},getRange(r,c,n,m){return {getValues:()=>tables[name].slice(r-1,r-1+n).map(x=>x.slice(c-1,c-1+m)),clearContent(){tables[name].splice(r-1,n)},setValues(v){v.forEach((x,i)=>tables[name][r-1+i]=x)}}}};}
+const db={getSheetByName:n=>tables[n]?sheet(n):null,insertSheet(n){tables[n]=[];return sheet(n)}};
+const ctx={console,Date,SpreadsheetApp:{openById:()=>db},PropertiesService:{getScriptProperties:()=>({getProperty:n=>props[n]})},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},Utilities:{getUuid:()=>crypto.randomUUID(),DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(_,s)=>Array.from(crypto.createHash('sha256').update(s).digest())}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('gas/Code.gs','utf8'),ctx);
+ctx.setupDatabase();ctx.setupDatabase();const admin=(action,v={})=>ctx.api_({action,key:'a'.repeat(40),...v}),agent=(action,v={})=>ctx.api_({action,key:'b'.repeat(40),...v});
+assert.throws(()=>ctx.api_({action:'state',key:'wrong'}),/인증 실패/);assert.throws(()=>agent('saveDevice'),/인증 실패/);
+const d=admin('saveDevice',{device:{name:'테스트 허브',ip:'192.168.0.62'}});assert.throws(()=>admin('saveDevice',{device:{name:'실패',ip:'8.8.8.8'}}),/IPv4/);assert.throws(()=>admin('saveFavorite',{favorite:{name:'=IMPORTXML()',url:'https://example.com'}}));assert.throws(()=>admin('saveFavorite',{favorite:{name:'검사',url:'javascript:alert(1)'}}));
+const c=admin('command',{deviceId:d.id,command:'cast',url:'https://example.com',recastMinutes:9,requestId:'test-1'});assert.equal(admin('command',{deviceId:d.id,command:'cast',url:'https://example.com',recastMinutes:9,requestId:'test-1'}).id,c.id);
+assert.equal(agent('poll').id,c.id);assert.equal(agent('poll'),null);agent('ack',{id:c.id,success:true,result:'성공'});assert.equal(admin('state').commands[0].status,'done');
+admin('saveSchedule',{schedule:{deviceId:d.id,url:'https://example.com',at:Date.now()+60000}});admin('command',{deviceId:d.id,command:'stop',requestId:'stop-1'});let state=admin('state');assert.equal(state.devices[0].recastMinutes,0);assert.equal(state.schedules[0].enabled,false);assert.equal(agent('poll').action,'stop');
+console.log('통과: 인증·역할 분리·IP/URL 검증·수식 차단·중복 접수·명령 수신/완료·종료 시 반복 및 예약 중지');
