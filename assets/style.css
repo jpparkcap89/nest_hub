@@ -33,4 +33,4 @@
 .u070-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .u070-empty{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:13px;font-weight:650;color:var(--ux-ink-3);transition:opacity .3s}
 
-.u070#toasts{height:0;max-width:calc(100vw - 32px)}
+.u070#toasts{height:0;max-width:calc(100vw - 32px)}.gsi{min-height:44px;margin-top:4px}.login-box>label:first-child{margin-top:0}#keyLogin{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#keyLogin summary{font-size:13px;color:var(--muted)}
