@@ -1,20 +1,23 @@
 // JP Nest Hub Manager — Apache-2.0. 인증 원문은 Script Properties에만 보관합니다.
-// 관리자 인증: 구글 로그인(GOOGLE_CLIENT_ID + ADMIN_EMAILS) 또는 관리자 키(ADMIN_KEY_SHA256).
+// 관리자 인증: nest.cap89.com 구글 로그인 ID 토큰(GOOGLE_CLIENT_ID + ADMIN_EMAIL). 에이전트: AGENT_V2_KEY_SHA256.
 const DB_ID = '1J_WjTXT9CelQvxBEBpR8NEIOFHzhIx9EadJ7Kq1oXBU';
 const TABLES = {Devices:['id','name','ip','url','recastMinutes','nextCast','enabled'], Favorites:['id','name','url'], Commands:['id','deviceId','action','payload','status','createdAt','leaseUntil','attempts','result','requestId'], Schedules:['id','deviceId','url','at','repeatMinutes','enabled'], Agents:['id','lastSeen','version']};
 function setupDatabase() {
+  assertAdmin_();
   const db=SpreadsheetApp.openById(DB_ID);
   Object.keys(TABLES).forEach(n=>{let s=db.getSheetByName(n); if(!s){s=db.insertSheet(n);s.appendRow(TABLES[n]);s.setFrozenRows(1);} else if(s.getRange(1,1,1,TABLES[n].length).getValues()[0].join('|')!==TABLES[n].join('|')) throw Error(n+' 시트의 열 구성이 다릅니다. 기존 자료를 확인하세요.');});
   console.log('데이터베이스 구성 완료. 기존 시트와 데이터는 보존했습니다.');
 }
-function doGet() { return json_({ok:true,service:'JP Nest Hub Manager',version:'2.0.0'}); }
-function doPost(e) { try {if(!e||!e.postData||e.postData.contents.length>20000)throw Error('요청 크기 오류');return json_({ok:true,data:api_(JSON.parse(e.postData.contents))});}catch(err){return json_({ok:false,error:String(err.message||err)});} }
-function json_(v){return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);}
-function hash_(s){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8).map(b=>('0'+((b+256)%256).toString(16)).slice(-2)).join('');}
-function googleAuth_(t){
-  const p=PropertiesService.getScriptProperties(),clientId=(p.getProperty('GOOGLE_CLIENT_ID')||'').trim(),allowed=(p.getProperty('ADMIN_EMAILS')||'').split(/[,\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
-  if(!clientId||!allowed.length)throw Error('구글 로그인 설정이 필요합니다. 스크립트 속성 GOOGLE_CLIENT_ID와 ADMIN_EMAILS를 확인하세요.');
-  if(t.length>4096)throw Error('구글 로그인 정보가 올바르지 않습니다.');
+function assertAdmin_(){
+ const allowed=PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL');
+ const email=Session.getActiveUser().getEmail().trim().toLowerCase();
+ if(!allowed || !allowed.split(/[,\s]+/).map(x=>x.trim().toLowerCase()).includes(email))throw Error('허용된 관리자 Google 계정으로 로그인해 주세요.');
+}
+// nest.cap89.com 구글 로그인: ID 토큰을 검증하고 ADMIN_EMAIL(쉼표로 여러 개) 목록의 계정만 허용합니다.
+function googleIdAuth_(t){
+  if(typeof t!=='string'||!t||t.length>4096)throw Error('구글 로그인이 필요합니다.');
+  const p=PropertiesService.getScriptProperties(),clientId=(p.getProperty('GOOGLE_CLIENT_ID')||'').trim(),allowed=(p.getProperty('ADMIN_EMAIL')||'').split(/[,\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+  if(!clientId||!allowed.length)throw Error('구글 로그인 설정이 필요합니다. 스크립트 속성 GOOGLE_CLIENT_ID와 ADMIN_EMAIL을 확인하세요.');
   const cache=CacheService.getScriptCache(),ck='gid:'+hash_(t),hit=cache.get(ck);if(hit)return hit;
   const res=UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token='+encodeURIComponent(t),{muteHttpExceptions:true});
   if(res.getResponseCode()!==200)throw Error('구글 로그인이 만료되었습니다. 다시 로그인하세요.');
@@ -23,7 +26,17 @@ function googleAuth_(t){
   if(!allowed.includes(email))throw Error('관리 권한이 없는 구글 계정입니다: '+email);
   cache.put(ck,email,Math.max(1,Math.min(21600,Math.floor((exp-Date.now())/1000)-30)));return email;
 }
-function auth_(r,role){if(role==='ADMIN'&&typeof r.idToken==='string'&&r.idToken)return googleAuth_(r.idToken);const h=PropertiesService.getScriptProperties().getProperty(role+'_KEY_SHA256');if(!h||typeof r.key!=='string'||r.key.length<32||hash_(r.key)!==h)throw Error('인증 실패: 관리자 또는 에이전트 키를 확인하세요.');return role==='ADMIN'?'관리자 키':'agent';}
+function doGet(e){
+ if(e && e.parameter && e.parameter.health==='1')return json_({ok:true,service:'JP Nest Hub Manager',version:'2.2.0'});
+ try{assertAdmin_();return HtmlService.createHtmlOutputFromFile('Admin').setTitle('JP Nest Hub Manager').addMetaTag('viewport','width=device-width, initial-scale=1');}
+ catch(err){return HtmlService.createHtmlOutput('<html lang="ko"><meta name="viewport" content="width=device-width, initial-scale=1"><body style="font:18px/1.7 sans-serif;padding:40px"><h1>관리자 계정 확인</h1><p>허용된 Google 계정으로 로그인해야 제어할 수 있습니다.</p><p><a href="https://nest.cap89.com/" target="_top">시작 화면으로 돌아가기</a></p></body></html>');}
+}
+function adminApi(r){assertAdmin_();if(!r||['poll','ack'].includes(r.action))throw Error('지원하지 않는 관리자 요청');return api_(r,true);}
+// nest.cap89.com 관리자 요청은 idToken(구글 로그인)으로 인증하고, 사용자 이메일을 화면에 표시합니다.
+function doPost(e) { try {if(!e||!e.postData||e.postData.contents.length>20000)throw Error('요청 크기 오류');const request=JSON.parse(e.postData.contents);const g=['poll','ack'].includes(request.action)?false:googleIdAuth_(request.idToken);return json_({ok:true,data:api_(request,g)});}catch(err){return json_({ok:false,error:String(err.message||err)});} }
+function json_(v){return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);}
+function hash_(s){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8).map(b=>('0'+((b+256)%256).toString(16)).slice(-2)).join('');}
+function auth_(r,role){const h=PropertiesService.getScriptProperties().getProperty(role+'_V2_KEY_SHA256');if(!h||typeof r.key!=='string'||r.key.length<32||hash_(r.key)!==h)throw Error('인증 실패: 관리자 또는 에이전트 키를 확인하세요.');}
 function rows_(n){const s=SpreadsheetApp.openById(DB_ID).getSheetByName(n);if(!s)throw Error('데이터베이스 초기화가 필요합니다.');return s.getLastRow()<2?[]:s.getRange(2,1,s.getLastRow()-1,TABLES[n].length).getValues().map(row=>Object.fromEntries(TABLES[n].map((k,i)=>[k,row[i]])));}
 function save_(n,rows){const s=SpreadsheetApp.openById(DB_ID).getSheetByName(n); if(s.getLastRow()>1)s.getRange(2,1,s.getLastRow()-1,TABLES[n].length).clearContent();if(rows.length)s.getRange(2,1,rows.length,TABLES[n].length).setValues(rows.map(r=>TABLES[n].map(k=>r[k]===undefined?'':r[k])));}
 function id_(){return Utilities.getUuid();}
@@ -32,8 +45,9 @@ function url_(v){if(typeof v!=='string'||v.length>2048||!/^https?:\/\/[^\s/@]+(?
 function ip_(v){const p=String(v).split('.').map(Number);if(p.length!==4||!/^\d+\.\d+\.\d+\.\d+$/.test(v)||p.some(x=>x<0||x>255)||!(p[0]===10||p[0]===192&&p[1]===168||p[0]===172&&p[1]>=16&&p[1]<=31))throw Error('내부 네트워크 IPv4 주소를 입력하세요.');return v;}
 function num_(v,min,max){v=Number(v);if(!Number.isFinite(v)||v<min||v>max)throw Error('숫자 범위를 확인하세요.');return v;}
 function enqueue_(commands,deviceId,action,payload,requestId){if(requestId&&commands.some(c=>c.requestId===requestId))return commands.find(c=>c.requestId===requestId).id;if(commands.filter(c=>['queued','running'].includes(c.status)).length>=100)throw Error('대기 명령이 너무 많습니다. 에이전트를 확인하세요.');const id=id_();commands.push({id,deviceId,action,payload:JSON.stringify(payload),status:'queued',createdAt:Date.now(),leaseUntil:0,attempts:0,result:'',requestId:requestId||id});return id;}
-function api_(r){
-  const agent=['poll','ack'].includes(r.action);const who=auth_(r,agent?'AGENT':'ADMIN');
+function api_(r,googleAuthorized){
+  const agent=['poll','ack'].includes(r.action);if(agent)auth_(r,'AGENT');else{if(!googleAuthorized)throw Error('Google 관리자 인증이 필요합니다.');if(googleAuthorized===true)assertAdmin_();}
+  const who=typeof googleAuthorized==='string'?googleAuthorized:'';
   const lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('처리 중입니다. 잠시 후 다시 시도하세요.');
   try {
     let devices=rows_('Devices'),commands=rows_('Commands'),schedules=rows_('Schedules');const now=Date.now();
