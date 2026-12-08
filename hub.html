@@ -1,1 +1,134 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>JP Nest · 터치 시작 화면</title><style>*{box-sizing:border-box}body{margin:0;background:#eef3fc;color:#24324a;font-family:Pretendard,"Malgun Gothic",sans-serif}main{padding:28px 36px;max-width:1200px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:23px}.brand{font-size:18px;font-weight:900;letter-spacing:2px}#date{font-size:15px;color:#627087}#clock{font-size:62px;letter-spacing:-3px;font-weight:800;line-height:1.15}.welcome{display:flex;align-items:center;justify-content:space-between;margin:20px 0 28px}.welcome h1{font-size:25px;margin:0 0 7px}.welcome p{font-size:14px;color:#627087;margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}a,button{min-height:108px;padding:20px;border-radius:22px;border:1px solid #dbe4f3;background:white;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;color:#24324a;text-decoration:none;font-family:inherit;cursor:pointer}a span,button span{font-size:27px;margin-bottom:8px}a strong,button strong{font-size:19px}a small,button small{font-size:12px;color:#627087;margin-top:4px}.blue{background:#3b63f6;color:white}.blue small{color:#e4ebff}.mint{background:#d9f3ec}.peach{background:#ffeddb}footer{font-size:11px;color:#627087;margin-top:20px}button:focus-visible,a:focus-visible{outline:4px solid #ffb33b;outline-offset:3px}#clockView{position:fixed;inset:0;background:#132139;color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column}#clockView.on{display:flex}#bigClock{font-size:130px;font-weight:800;letter-spacing:-6px}#clockView button{min-height:54px;font-size:18px;padding:12px 30px;margin-top:24px;align-items:center}#bigDate{font-size:24px}@media(max-width:600px){main{padding:20px}.grid{grid-template-columns:repeat(2,1fr)}#clock{font-size:42px}.welcome h1{font-size:20px}}</style></head><body><main><header><span class="brand">JP NEST <span style="color:#3b63f6">/</span> CAP89</span><span id="date"></span></header><div class="welcome"><div><h1>지금, 무엇을 열어볼까요?</h1><p>원하는 화면을 가볍게 터치하세요.</p></div><div id="clock"></div></div><nav class="grid" aria-label="허브 터치 메뉴"><button class="blue" id="showClock"><span>◷</span><strong>시계</strong><small>시간에 집중하는 화면</small></button><a href="https://cap89.com/" class="mint"><span>⌂</span><strong>CAP89</strong><small>나의 웹 공간</small></a><a href="https://class.yulpo.es.kr/" class="peach"><span>▦</span><strong>수업 교실</strong><small>배움이 시작되는 곳</small></a><a href="https://gone.cap89.com/"><span>◈</span><strong>G-ONE</strong><small>즐겨 찾는 서비스</small></a><a href="https://gas.cap89.com/"><span>⌘</span><strong>GAS LAB</strong><small>앱과 도구 둘러보기</small></a><button id="reload"><span>↻</span><strong>화면 새로고침</strong><small>시작 화면 다시 불러오기</small></button></nav><footer>다른 사이트로 이동한 뒤에는 관리자 화면에서 ‘허브 시작 화면’을 다시 전송하세요. 사이트에 따라 터치·로그인이 제한될 수 있습니다.</footer></main><section id="clockView"><div id="bigClock"></div><div id="bigDate"></div><button id="back">메뉴로 돌아가기</button></section><script>function tick(){var d=new Date(),t=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'}),date=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Seoul'});document.getElementById('clock').textContent=t;document.getElementById('bigClock').textContent=t;document.getElementById('date').textContent=date;document.getElementById('bigDate').textContent=date;}tick();setInterval(tick,1000);document.getElementById('showClock').onclick=function(){document.getElementById('clockView').className='on';};document.getElementById('back').onclick=function(){document.getElementById('clockView').className='';};document.getElementById('reload').onclick=function(){location.reload();};</script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>JP Nest · 터치 시작 화면</title>
+<style>
+/* Lucian UX/UI 토큰을 이 화면의 색으로 연결 */
+:root{
+  --ux-page:#eef3fc;--ux-surface:#ffffff;--ux-surface-2:#f4f7fd;
+  --ux-ink:#24324a;--ux-ink-2:#4a5870;--ux-ink-3:#627087;
+  --ux-line:#dbe4f3;--ux-accent:#3b63f6;--ux-accent-soft:rgba(59,99,246,.14);
+  --ux-shadow:rgba(36,50,74,.12);--ux-shadow-strong:rgba(36,50,74,.32);
+  --ux-ease:cubic-bezier(.2,.8,.2,1);--ux-spring:cubic-bezier(.34,1.45,.64,1);
+}
+.ux,.ux *{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){.ux *,.ux{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#dfe8ff 0,transparent 60%),radial-gradient(900px 500px at 110% 110%,#ffe9d6 0,transparent 55%),var(--ux-page);color:var(--ux-ink);font-family:Pretendard,"Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+main{padding:28px 36px;max-width:1200px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{font-size:18px;font-weight:900;letter-spacing:2px}
+.brand span{color:var(--ux-accent)}
+#date{font-size:15px;color:var(--ux-ink-3)}
+#clock{font-size:62px;letter-spacing:-3px;font-weight:800;line-height:1.15}
+.welcome{display:flex;align-items:center;justify-content:space-between;margin:12px 0 26px}
+.welcome h1{font-size:25px;margin:0 0 7px}
+.welcome p{font-size:14px;color:var(--ux-ink-3);margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
+
+/* Lucian UX/UI Prompt #050 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#050
+   빛을 따라 기우는 카드 — 허브 타일로 옮기고 터치로도 기울도록 바꿈 */
+.u050{--mx:50%;--my:30%;--rx:0deg;--ry:0deg;--tx:0;--ty:0;position:relative;display:block;perspective:900px;text-decoration:none;color:inherit;border:0;padding:0;background:none;font:inherit;cursor:pointer;text-align:left;width:100%;border-radius:24px}
+.u050:focus-visible{outline:4px solid #ffb33b;outline-offset:4px}
+.u050-card{position:relative;min-height:124px;padding:22px 22px 20px;border-radius:24px;background:var(--bg,var(--ux-surface));color:var(--fg,var(--ux-ink));box-shadow:0 0 0 1px var(--edge,var(--ux-line)),0 2px 0 0 var(--lip,#cfdaee),0 30px 50px -30px var(--ux-shadow-strong);transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .6s var(--ux-ease),box-shadow .5s;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center}
+.u050.is-live .u050-card{transition:transform .12s linear,box-shadow .5s}
+.u050.is-down .u050-card{box-shadow:0 0 0 1px var(--edge,var(--ux-line)),0 0 0 0 var(--lip,#cfdaee),0 18px 30px -22px var(--ux-shadow-strong)}
+.u050-card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:radial-gradient(200px circle at var(--mx) var(--my),var(--ring,var(--ux-accent)),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;transition:opacity .4s;pointer-events:none;z-index:3}
+.u050-glare{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.55),transparent 60%);mix-blend-mode:soft-light;opacity:0;transition:opacity .4s}
+.u050.is-live .u050-card::after,.u050.is-live .u050-glare{opacity:1}
+.u050-ic{position:relative;z-index:1;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:25px;line-height:1;margin-bottom:12px;background:var(--chip,var(--ux-surface-2));box-shadow:0 8px 16px -10px var(--ux-shadow-strong);transform:translate(calc(var(--tx) * 14px),calc(var(--ty) * 10px));transition:transform .6s var(--ux-ease)}
+.u050-orb{position:absolute;right:-34px;bottom:-46px;width:140px;height:140px;border-radius:50%;background:var(--orb,radial-gradient(circle at 40% 35%,#eef3fc,#dbe4f3 70%));opacity:.9;z-index:0;transform:translate(calc(var(--tx) * -22px),calc(var(--ty) * -16px));transition:transform .6s var(--ux-ease)}
+.u050-card strong{position:relative;z-index:1;font-size:20px;letter-spacing:-.02em}
+.u050-card small{position:relative;z-index:1;font-size:13px;color:var(--sub,var(--ux-ink-3));margin-top:4px}
+.blue{--bg:linear-gradient(150deg,#5b82ff,#3b63f6 60%,#2f4fd8);--fg:#fff;--sub:#e4ebff;--edge:transparent;--lip:#2a45bd;--chip:rgba(255,255,255,.2);--ring:#ffffff;--orb:radial-gradient(circle at 40% 35%,#8fa8ff,#3b63f6 75%)}
+.mint{--bg:linear-gradient(150deg,#e6f8f2,#d2f0e7);--lip:#b5e3d5;--edge:#c6ebdf;--chip:#ffffffa8;--ring:#1fb89a;--orb:radial-gradient(circle at 40% 35%,#c4efe2,#9fdcc9 75%)}
+.peach{--bg:linear-gradient(150deg,#fff4e8,#ffe6cf);--lip:#f6cfa8;--edge:#fbe0c4;--chip:#ffffffa8;--ring:#f08a24;--orb:radial-gradient(circle at 40% 35%,#ffe2c2,#ffc792 75%)}
+
+/* 사이트 보기 화면 + HOME 버튼 (Lucian UX/UI Prompt #450 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#450 의 떠 있는 버튼을 HOME 버튼으로 옮김) */
+#viewer{position:fixed;inset:0;background:#fff;display:none;z-index:20}
+#viewer.on{display:block}
+#viewer iframe{width:100%;height:100%;border:0;display:block}
+#viewerNote{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--ux-ink-3);font-size:15px;pointer-events:none}
+.u450-home{position:fixed;left:18px;bottom:18px;z-index:40;height:64px;min-width:64px;padding:0 22px 0 18px;border:0;border-radius:32px;display:none;align-items:center;gap:10px;background:var(--ux-accent);color:#fff;font:inherit;font-size:18px;font-weight:800;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 14px 28px -10px var(--ux-accent),0 10px 24px -12px var(--ux-shadow-strong);cursor:pointer;transition:transform .45s var(--ux-spring),opacity .25s}
+.u450-home.on{display:inline-flex;animation:u450-in .5s var(--ux-spring)}
+.u450-home:active{transform:scale(.9)}
+.u450-home:focus-visible{outline:4px solid #ffb33b;outline-offset:4px}
+.u450-home svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ux-spring)}
+.u450-home:hover svg{transform:translateY(-2px) scale(1.06)}
+@keyframes u450-in{from{opacity:0;transform:translateY(16px) scale(.6)}}
+#openTop{position:fixed;right:18px;bottom:18px;z-index:40;height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(255,255,255,.92);color:var(--ux-ink-2);font:inherit;font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--ux-line),0 10px 22px -12px var(--ux-shadow-strong);display:none;cursor:pointer}
+#viewer.on ~ #openTop{display:block}
+
+/* 시계 화면 */
+#clockView{position:fixed;inset:0;background:radial-gradient(800px 500px at 50% 0,#22355a,#132139 70%);color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20}
+#clockView.on{display:flex}
+#bigClock{font-size:130px;font-weight:800;letter-spacing:-6px}
+#bigDate{font-size:24px;opacity:.85}
+
+@media(max-width:600px){main{padding:20px}.grid{grid-template-columns:repeat(2,1fr);gap:14px}#clock{font-size:42px}.welcome h1{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+  <header><span class="brand">JP NEST <span>/</span> CAP89</span><span id="date"></span></header>
+  <div class="welcome">
+    <div><h1>지금, 무엇을 열어볼까요?</h1><p>원하는 화면을 가볍게 터치하세요.</p></div>
+    <div id="clock"></div>
+  </div>
+  <nav class="grid" aria-label="허브 터치 메뉴">
+    <button class="ux u050 blue" id="showClock" type="button"><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">◷</span><strong>시계</strong><small>시간에 집중하는 화면</small></span></button>
+    <a class="ux u050 mint" href="https://cap89.com/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">⌂</span><strong>CAP89</strong><small>나의 웹 공간</small></span></a>
+    <a class="ux u050 peach" href="https://class.yulpo.es.kr/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">▦</span><strong>수업 교실</strong><small>배움이 시작되는 곳</small></span></a>
+    <a class="ux u050" href="https://gone.cap89.com/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">◈</span><strong>G-ONE</strong><small>즐겨 찾는 서비스</small></span></a>
+    <a class="ux u050" href="https://gas.cap89.com/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">⌘</span><strong>GAS LAB</strong><small>앱과 도구 둘러보기</small></span></a>
+    <button class="ux u050" id="reload" type="button"><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">↻</span><strong>화면 새로고침</strong><small>시작 화면 다시 불러오기</small></span></button>
+  </nav>
+  <footer>사이트는 이 화면 안에서 열리고, 왼쪽 아래 <b>HOME</b> 버튼으로 언제든 돌아옵니다. 화면이 비어 있으면 ‘직접 열기’를 누르세요(이때는 관리자 화면에서 허브 시작 화면을 다시 전송해야 돌아옵니다).</footer>
+</main>
+
+<section id="viewer" aria-label="사이트 보기"><div id="viewerNote">불러오는 중…</div><iframe id="frame" title="열린 사이트" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe></section>
+<section id="clockView" aria-label="큰 시계"><div id="bigClock"></div><div id="bigDate"></div></section>
+<button type="button" class="ux u450-home" id="home" aria-label="처음 화면으로"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.5 13 14 5l9.5 8"/><path d="M7.5 11v11.5h13V11"/><path d="M11.8 22.5v-6h4.4v6"/></svg>HOME</button>
+<button type="button" id="openTop">직접 열기 ↗</button>
+
+<script>
+(function(){
+  function tick(){var d=new Date(),t=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'}),date=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Seoul'});clock.textContent=t;bigClock.textContent=t;document.getElementById('date').textContent=date;bigDate.textContent=date;}
+  var clock=document.getElementById('clock'),bigClock=document.getElementById('bigClock'),bigDate=document.getElementById('bigDate');
+  tick();setInterval(tick,1000);
+
+  var viewer=document.getElementById('viewer'),frame=document.getElementById('frame'),note=document.getElementById('viewerNote'),clockView=document.getElementById('clockView'),home=document.getElementById('home'),openTop=document.getElementById('openTop'),current='';
+  function goHome(){viewer.classList.remove('on');clockView.classList.remove('on');home.classList.remove('on');frame.src='about:blank';current='';}
+  function openSite(url){current=url;note.textContent='불러오는 중…';note.style.display='grid';frame.src=url;viewer.classList.add('on');home.classList.add('on');}
+  frame.addEventListener('load',function(){if(current)note.style.display='none';});
+  home.addEventListener('click',goHome);
+  openTop.addEventListener('click',function(){if(current)location.href=current;});
+  document.querySelectorAll('[data-open]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();openSite(a.href);});});
+  document.getElementById('showClock').addEventListener('click',function(){clockView.classList.add('on');home.classList.add('on');});
+  document.getElementById('reload').addEventListener('click',function(){location.reload();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Home')goHome();});
+
+  /* #050 기울기: 마우스는 따라 기울고, 터치는 누른 자리 쪽으로 눌리듯 기움 */
+  var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.u050').forEach(function(root){
+    function set(e){var r=root.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;x=Math.max(0,Math.min(1,x));y=Math.max(0,Math.min(1,y));
+      root.classList.add('is-live');root.style.setProperty('--mx',(x*100).toFixed(1)+'%');root.style.setProperty('--my',(y*100).toFixed(1)+'%');
+      if(rm)return;root.style.setProperty('--tx',(x-.5).toFixed(3));root.style.setProperty('--ty',(y-.5).toFixed(3));
+      root.style.setProperty('--ry',((x-.5)*14).toFixed(2)+'deg');root.style.setProperty('--rx',((.5-y)*10).toFixed(2)+'deg');}
+    function reset(){root.classList.remove('is-live','is-down');['--rx','--ry'].forEach(function(k){root.style.setProperty(k,'0deg');});['--tx','--ty'].forEach(function(k){root.style.setProperty(k,0);});}
+    root.addEventListener('pointermove',function(e){if(e.pointerType==='touch'&&!root.classList.contains('is-down'))return;set(e);});
+    root.addEventListener('pointerdown',function(e){root.classList.add('is-down');set(e);});
+    root.addEventListener('pointerup',function(){root.classList.remove('is-down');setTimeout(reset,180);});
+    root.addEventListener('pointercancel',reset);
+    root.addEventListener('pointerleave',reset);
+  });
+})();
+</script>
+</body>
+</html>
