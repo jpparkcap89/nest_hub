@@ -1,90 +1,53 @@
 /* Lucian UX/UI Prompt theme tokens · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
-   Every element reads its colors from these --ux-* tokens and uses the .ux base rules below. */
+   CAP89 스타일 색으로 연결한 --ux-* 토큰입니다. 모든 Lucian 요소는 이 토큰과 아래 .ux 기본 규칙을 씁니다. */
 :root{
   color-scheme:light;
-  --ux-page:#F4F2EE;
-  --ux-surface:#FFFFFF;
-  --ux-surface-2:#F5F3EF;
-  --ux-surface-3:#EAE7E1;
-  --ux-ink:#16151B;
-  --ux-ink-2:#57535F;
-  --ux-ink-3:#8E8A97;
-  --ux-line:rgba(22,21,27,.09);
-  --ux-line-2:rgba(22,21,27,.17);
-  --ux-accent:#6A57F2;
-  --ux-accent-2:#2F8FE0;
-  --ux-accent-soft:rgba(106,87,242,.12);
-  --ux-accent-ink:#FFFFFF;
-  --ux-mint:#119C72;
-  --ux-warn:#D6731E;
-  --ux-danger:#D93A55;
-  --ux-glass:rgba(255,255,255,.58);
-  --ux-glass-line:rgba(255,255,255,.85);
-  --ux-shadow:rgba(40,30,80,.14);
-  --ux-shadow-strong:rgba(40,30,80,.3);
-  --ux-grad:linear-gradient(120deg,#7B61FF,#3D8BFF 55%,#1FB89A);
+  /* CAP89 */
+  --ink:#24324a;--muted:#667085;--primary:#3b63f6;--primary-hover:#254ed8;--sky:#38bdf8;
+  --accent:#ffcf70;--secondary:#7fd8c9;--pink:#ff9fb5;--white:#fff;
+  --panel:rgba(255,255,255,.72);--panel-line:rgba(255,255,255,.95);--hairline:rgba(36,50,74,.07);
+  --field:rgba(255,255,255,.82);--soft:rgba(59,99,246,.08);
+  --shadow:0 20px 60px rgba(67,89,146,.16);--shadow-sm:0 8px 24px rgba(50,68,110,.08);
+  --r-xl:34px;--r-lg:26px;--r-md:16px;--r-sm:14px;--r-pill:999px;
+  --grad:linear-gradient(100deg,#3b63f6 0%,#38bdf8 52%,#f59e0b 100%);
+  --font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --blob:1;
+  /* Lucian → CAP89 */
+  --ux-page:#f8fbff;--ux-surface:#ffffff;--ux-surface-2:#f4f7ff;--ux-surface-3:#e8eefc;
+  --ux-ink:#24324a;--ux-ink-2:#667085;--ux-ink-3:#98a2b3;
+  --ux-line:rgba(36,50,74,.07);--ux-line-2:rgba(36,50,74,.15);
+  --ux-accent:#3b63f6;--ux-accent-2:#38bdf8;--ux-accent-soft:rgba(59,99,246,.12);--ux-accent-ink:#ffffff;
+  --ux-mint:#2bb39a;--ux-warn:#f59e0b;--ux-danger:#e5486b;
+  --ux-glass:rgba(255,255,255,.72);--ux-glass-line:rgba(255,255,255,.95);
+  --ux-shadow:rgba(67,89,146,.16);--ux-shadow-strong:rgba(67,89,146,.32);
+  --ux-grad:var(--grad);
   --ux-ease:cubic-bezier(.2,.8,.2,1);
   --ux-spring:cubic-bezier(.34,1.45,.64,1);
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    color-scheme:dark;
-    --ux-page:#07080D;
-    --ux-surface:#13141C;
-    --ux-surface-2:#1A1B25;
-    --ux-surface-3:#252632;
-    --ux-ink:#F4F0E8;
-    --ux-ink-2:rgba(244,240,232,.68);
-    --ux-ink-3:rgba(244,240,232,.42);
-    --ux-line:rgba(255,255,255,.08);
-    --ux-line-2:rgba(255,255,255,.16);
-    --ux-accent:#B7A4FF;
-    --ux-accent-2:#7DB4FF;
-    --ux-accent-soft:rgba(183,164,255,.15);
-    --ux-accent-ink:#0B0C12;
-    --ux-mint:#7EE8C0;
-    --ux-warn:#FFB26B;
-    --ux-danger:#FF7D8C;
-    --ux-glass:rgba(255,255,255,.07);
-    --ux-glass-line:rgba(255,255,255,.18);
-    --ux-shadow:rgba(0,0,0,.45);
-    --ux-shadow-strong:rgba(0,0,0,.72);
-    --ux-grad:linear-gradient(120deg,#B7A4FF,#7DB4FF 55%,#A5F2D3);
-  }
-}
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --ux-page:#07080D;
-  --ux-surface:#13141C;
-  --ux-surface-2:#1A1B25;
-  --ux-surface-3:#252632;
-  --ux-ink:#F4F0E8;
-  --ux-ink-2:rgba(244,240,232,.68);
-  --ux-ink-3:rgba(244,240,232,.42);
-  --ux-line:rgba(255,255,255,.08);
-  --ux-line-2:rgba(255,255,255,.16);
-  --ux-accent:#B7A4FF;
-  --ux-accent-2:#7DB4FF;
-  --ux-accent-soft:rgba(183,164,255,.15);
-  --ux-accent-ink:#0B0C12;
-  --ux-mint:#7EE8C0;
-  --ux-warn:#FFB26B;
-  --ux-danger:#FF7D8C;
-  --ux-glass:rgba(255,255,255,.07);
-  --ux-glass-line:rgba(255,255,255,.18);
-  --ux-shadow:rgba(0,0,0,.45);
-  --ux-shadow-strong:rgba(0,0,0,.72);
-  --ux-grad:linear-gradient(120deg,#B7A4FF,#7DB4FF 55%,#A5F2D3);
+  --ink:#eef2ff;--muted:#a9b4ca;--primary:#7b9bff;--primary-hover:#9db4ff;
+  --panel:rgba(255,255,255,.07);--panel-line:rgba(255,255,255,.12);--hairline:rgba(255,255,255,.09);
+  --field:rgba(255,255,255,.06);--soft:rgba(123,155,255,.14);
+  --shadow:0 20px 60px rgba(0,0,0,.4);--shadow-sm:0 8px 24px rgba(0,0,0,.3);
+  --grad:linear-gradient(100deg,#7b9bff 0%,#67d2ff 52%,#ffc35a 100%);
+  --blob:.3;
+  --ux-page:#0d1424;--ux-surface:#151e33;--ux-surface-2:#1c2740;--ux-surface-3:#26324f;
+  --ux-ink:#eef2ff;--ux-ink-2:#c3cce0;--ux-ink-3:#8f9bb5;
+  --ux-line:rgba(255,255,255,.09);--ux-line-2:rgba(255,255,255,.18);
+  --ux-accent:#7b9bff;--ux-accent-2:#67d2ff;--ux-accent-soft:rgba(123,155,255,.16);--ux-accent-ink:#0d1424;
+  --ux-mint:#6fe0c6;--ux-warn:#ffc35a;--ux-danger:#ff7d96;
+  --ux-glass:rgba(255,255,255,.07);--ux-glass-line:rgba(255,255,255,.12);
+  --ux-shadow:rgba(0,0,0,.45);--ux-shadow-strong:rgba(0,0,0,.72);
 }
 
 .ux,.ux *,.ux *::before,.ux *::after{box-sizing:border-box}
 .ux{
-  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",Roboto,"Noto Sans KR",sans-serif;
+  font-family:var(--font);
   color:var(--ux-ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
   -webkit-tap-highlight-color:transparent;
   word-break:keep-all;overflow-wrap:break-word;
 }
-
 :where(.ux) :is(button,input,textarea,select){font:inherit;color:inherit}
 :where(.ux) button{cursor:pointer}
 .ux :focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
