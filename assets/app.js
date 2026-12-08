@@ -1,7 +1,7 @@
 'use strict';
 const ENDPOINT='https://script.google.com/macros/s/AKfycbxFJ7fybwCSlFZJBIXkra6Lve0Op1NX4hL6Npc8FgwnT44TTjgWR-TnPrH3BJxd_ckJ/exec';
 // Google Cloud 콘솔에서 만든 OAuth 웹 클라이언트 ID(공개값). 승인된 JavaScript 원본: https://nest.cap89.com
-const GOOGLE_CLIENT_ID='';
+const GOOGLE_CLIENT_ID='479337410855-4a0qk0eib2hdhcd8ds4kbqncn3f3dr76.apps.googleusercontent.com';
 const $=id=>document.getElementById(id);let adminKey='',idToken='',state=null,refreshing=false;
 const authed=()=>Boolean(adminKey||idToken);
 const labels={queued:'접수 · 대기 중',running:'기기에서 처리 중',done:'실행 완료',failed:'실행 실패',cancelled:'취소됨',cast:'화면 전송',stop:'전송 종료',volume:'음량 조절',status:'기기 상태'};
