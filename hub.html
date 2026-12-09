@@ -62,8 +62,6 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
 .u450-home svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ux-spring)}
 .u450-home:hover svg{transform:translateY(-2px) scale(1.06)}
 @keyframes u450-in{from{opacity:0;transform:translateY(16px) scale(.6)}}
-#openTop{position:fixed;right:96px;bottom:28px;z-index:40;height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(255,255,255,.92);color:var(--ux-ink-2);font:inherit;font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--ux-line),0 10px 22px -12px var(--ux-shadow-strong);display:none;cursor:pointer}
-#viewer.on ~ #openTop{display:block}
 
 /* 시계 화면 */
 #clockView{position:fixed;inset:0;background:radial-gradient(800px 500px at 50% 0,#22355a,#132139 70%);color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20}
@@ -135,7 +133,7 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
     <button class="ux u050" id="reload" type="button"><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">↻</span><strong>화면 새로고침</strong><small>시작 화면 다시 불러오기</small></span></button>
     <button class="ux u050 gh" id="googleHome" type="button"><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">⏻</span><strong>구글 홈으로</strong><small>허브 기본 화면으로 나가기</small></span></button>
   </nav>
-  <footer>사이트는 이 화면 안에서 열리고, 왼쪽 아래 <b>HOME</b> 버튼으로 언제든 돌아옵니다. 글자를 칠 때는 오른쪽 아래 <b>키보드</b> 버튼을 누르세요. 화면이 비어 있으면 ‘직접 열기’를 누르세요(이때는 관리자 화면에서 허브 시작 화면을 다시 전송해야 돌아옵니다).</footer>
+  <footer>사이트는 이 화면 안에서 열리고, 왼쪽 아래 <b>HOME</b> 버튼으로 언제든 돌아옵니다. 글자를 칠 때는 오른쪽 아래 <b>키보드</b> 버튼을 누르세요. 화면이 비어 있으면 그 사이트가 허브 안에서 열기를 막은 것이니 <b>HOME</b>으로 돌아와 다른 사이트를 골라 주세요.</footer>
 </main>
 
 <section id="viewer" aria-label="사이트 보기"><div id="viewerNote">불러오는 중…</div><iframe id="frame" title="열린 사이트" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe></section>
@@ -162,7 +160,6 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
 <div id="ghDlg" role="dialog" aria-modal="true" aria-labelledby="ghTitle"><div class="gh-box"><h3 id="ghTitle">구글 홈 화면으로 돌아갈까요?</h3><p id="ghMsg">화면 전송을 끝내고 네스트 허브 기본 화면으로 돌아갑니다.<br>자동 재전송과 예약도 함께 멈춥니다.</p><div class="gh-acts"><button type="button" id="ghNo">취소</button><button type="button" id="ghYes">돌아가기</button></div></div></div>
 <section id="clockView" aria-label="큰 시계"><div id="bigClock"></div><div id="bigDate"></div></section>
 <button type="button" class="ux u450-home" id="home" aria-label="처음 화면으로"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.5 13 14 5l9.5 8"/><path d="M7.5 11v11.5h13V11"/><path d="M11.8 22.5v-6h4.4v6"/></svg>HOME</button>
-<button type="button" id="openTop">직접 열기 ↗</button>
 
 <script src="assets/qrcode.js"></script>
 <script src="assets/nest-kb.js" defer></script>
@@ -172,12 +169,11 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
   var clock=document.getElementById('clock'),bigClock=document.getElementById('bigClock'),bigDate=document.getElementById('bigDate');
   tick();setInterval(tick,1000);
 
-  var viewer=document.getElementById('viewer'),frame=document.getElementById('frame'),note=document.getElementById('viewerNote'),clockView=document.getElementById('clockView'),home=document.getElementById('home'),openTop=document.getElementById('openTop'),current='';
+  var viewer=document.getElementById('viewer'),frame=document.getElementById('frame'),note=document.getElementById('viewerNote'),clockView=document.getElementById('clockView'),home=document.getElementById('home'),current='';
   function goHome(){meetView.classList.remove('on');viewer.classList.remove('on');clockView.classList.remove('on');home.classList.remove('on');frame.src='about:blank';current='';}
   function openSite(url){current=url;note.textContent='불러오는 중…';note.style.display='grid';frame.src=url;viewer.classList.add('on');home.classList.add('on');}
   frame.addEventListener('load',function(){if(current)note.style.display='none';});
   home.addEventListener('click',goHome);
-  openTop.addEventListener('click',function(){if(current)location.href=current;});
   document.querySelector('nav.grid').addEventListener('click',function(e){var a=e.target.closest('[data-open]');if(!a)return;e.preventDefault();openSite(a.href);});
   document.getElementById('showClock').addEventListener('click',function(){clockView.classList.add('on');home.classList.add('on');});
   document.getElementById('reload').addEventListener('click',function(){location.reload();});
