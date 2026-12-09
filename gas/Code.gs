@@ -30,7 +30,7 @@ function googleIdAuth_(t){
   cache.put(ck,email,Math.max(1,Math.min(21600,Math.floor((exp-Date.now())/1000)-30)));return email;
 }
 function doGet(e){
- if(e && e.parameter && e.parameter.health==='1')return json_({ok:true,service:'JP Nest Hub Manager',version:'2.3.0'});
+ if(e && e.parameter && e.parameter.health==='1')return json_({ok:true,service:'JP Nest Hub Manager',version:'2.4.0'});
  if(e && e.parameter && e.parameter.hub==='menu')return json_({ok:true,data:hubMenu_()});
  try{assertAdmin_();return HtmlService.createHtmlOutputFromFile('Admin').setTitle('JP Nest Hub Manager').addMetaTag('viewport','width=device-width, initial-scale=1');}
  catch(err){return HtmlService.createHtmlOutput('<html lang="ko"><meta name="viewport" content="width=device-width, initial-scale=1"><body style="font:18px/1.7 sans-serif;padding:40px"><h1>관리자 계정 확인</h1><p>허용된 Google 계정으로 로그인해야 제어할 수 있습니다.</p><p><a href="https://nest.cap89.com/" target="_top">시작 화면으로 돌아가기</a></p></body></html>');}
@@ -53,6 +53,7 @@ function enqueue_(commands,deviceId,action,payload,requestId){if(requestId&&comm
 function hubMenu_(){const s=SpreadsheetApp.openById(DB_ID).getSheetByName('HubMenu');if(!s||s.getLastRow()<2)return DEFAULT_HUB;return rows_('HubMenu').filter(r=>r.name&&r.url).sort((a,b)=>Number(a.order)-Number(b.order)).map(r=>({id:String(r.id),name:String(r.name),sub:String(r.sub||''),url:String(r.url),icon:String(r.icon||'◇'),color:String(r.color||'')}));}
 function ensureSheet_(n){const db=SpreadsheetApp.openById(DB_ID);let s=db.getSheetByName(n);if(!s){s=db.insertSheet(n);s.appendRow(TABLES[n]);s.setFrozenRows(1);}return s;}
 function cleanHub_(list){if(!Array.isArray(list)||list.length>12)throw Error('사이트는 12개까지 등록할 수 있습니다.');return list.map((x,i)=>{x=x||{};const icon=String(x.icon||'◇').trim().slice(0,4)||'◇';if(/^[=+@\-]/.test(icon))throw Error('아이콘을 확인하세요.');return {id:x.id?String(x.id).slice(0,60):id_(),name:text_(x.name,30),sub:x.sub?text_(x.sub,40):'',url:url_(x.url),icon,color:HUB_COLORS.includes(x.color)?x.color:'',order:i+1};});}
+// 화면 전송(수동·예약)은 먼저 '전송 종료'를 넣어 허브를 기본 화면으로 돌린 뒤 전송합니다. 다른 화면이 떠 있으면 전송이 무시되는 문제 대응. (자동 재전송은 화면 유지용이라 제외)
 // 허브에서 시작 화면 주소를 전송할 때 기기 ID를 해시(#)로 붙여, 허브의 '구글 홈으로' 버튼이 어느 기기를 종료할지 알게 합니다.
 function tagHub_(url,id){return /^https:\/\/nest\.cap89\.com\/hub\.html/i.test(url)?url.split('#')[0]+'#device='+id:url;}
 function stopDevice_(d,schedules,commands){d.recastMinutes=0;d.nextCast=0;schedules.filter(s=>s.deviceId===d.id).forEach(s=>s.enabled=false);commands.filter(c=>c.deviceId===d.id&&c.status==='queued'&&c.action==='cast').forEach(c=>c.status='cancelled');}
@@ -84,13 +85,14 @@ function api_(r,googleAuthorized){
       const payload={ip:d.ip};if(r.command==='cast'){payload.url=tagHub_(url_(r.url),d.id);d.url=payload.url;d.recastMinutes=num_(r.recastMinutes||0,0,1440);d.nextCast=d.recastMinutes?now+d.recastMinutes*60000:0;}
       if(r.command==='stop'){stopDevice_(d,schedules,commands);save_('Schedules',schedules);}
       if(r.command==='volume')payload.volume=num_(r.volume,0,100);
-      const id=enqueue_(commands,d.id,r.command,payload,text_(r.requestId,100));save_('Devices',devices);save_('Commands',commands);return {id};
+      const rid=text_(r.requestId,100);if(r.command==='cast')enqueue_(commands,d.id,'stop',{ip:d.ip},rid+':pre');
+      const id=enqueue_(commands,d.id,r.command,payload,rid);save_('Devices',devices);save_('Commands',commands);return {id};
     }
     if(r.action==='poll'){
       const agents=rows_('Agents');let a=agents.find(x=>x.id==='windows');if(!a){a={id:'windows'};agents.push(a);}a.lastSeen=now;a.version='2.0.0';save_('Agents',agents);
       commands.forEach(c=>{if(c.status==='running'&&Number(c.leaseUntil)<now){c.status='failed';c.result='실행 확인 시간이 초과되었습니다. 중복 실행 방지를 위해 자동 재시도하지 않습니다.';}});
       const pending=id=>commands.some(c=>c.deviceId===id&&['queued','running'].includes(c.status));
-      schedules.filter(s=>s.enabled===true&&Number(s.at)<=now).forEach(s=>{const d=devices.find(x=>x.id===s.deviceId);if(!d){s.enabled=false;return;}if(!pending(d.id)){const u=tagHub_(s.url,d.id);enqueue_(commands,d.id,'cast',{ip:d.ip,url:u},'schedule:'+s.id+':'+s.at);d.url=u;if(Number(s.repeatMinutes)>0)s.at=now+Number(s.repeatMinutes)*60000;else s.enabled=false;}});
+      schedules.filter(s=>s.enabled===true&&Number(s.at)<=now).forEach(s=>{const d=devices.find(x=>x.id===s.deviceId);if(!d){s.enabled=false;return;}if(!pending(d.id)){const u=tagHub_(s.url,d.id);enqueue_(commands,d.id,'stop',{ip:d.ip},'schedule:'+s.id+':'+s.at+':pre');enqueue_(commands,d.id,'cast',{ip:d.ip,url:u},'schedule:'+s.id+':'+s.at);d.url=u;if(Number(s.repeatMinutes)>0)s.at=now+Number(s.repeatMinutes)*60000;else s.enabled=false;}});
       devices.filter(d=>d.enabled===true&&Number(d.recastMinutes)>0&&d.url&&Number(d.nextCast)<=now).forEach(d=>{if(!pending(d.id)){enqueue_(commands,d.id,'cast',{ip:d.ip,url:d.url},'recast:'+d.id+':'+d.nextCast);d.nextCast=now+Number(d.recastMinutes)*60000;}});
       const next=commands.find(c=>c.status==='queued');if(next){next.status='running';next.leaseUntil=now+120000;next.attempts=Number(next.attempts)+1;}
       commands=commands.filter(c=>['queued','running'].includes(c.status)||now-Number(c.createdAt)<7*86400000).slice(-1000);
