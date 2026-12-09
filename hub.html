@@ -105,6 +105,16 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
 .mt-note{grid-column:1/-1;font-size:12px;color:var(--ux-ink-3);margin:0;padding-left:160px}
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:760px){.mt-wrap{grid-template-columns:1fr}.mt-qr .box{width:220px;height:220px}.mt-qr .box svg{width:200px;height:200px}}
+/* 구글 홈으로(전송 종료) 타일 + 확인 창 */
+.gh{--bg:linear-gradient(150deg,#2b3954,#1c2740);--fg:#fff;--sub:#c9d3e6;--edge:transparent;--lip:#121a2c;--chip:rgba(255,255,255,.14);--ring:#ffb33b;--orb:radial-gradient(circle at 40% 35%,#46597e,#24324a 75%)}
+#ghDlg{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(19,33,57,.55);backdrop-filter:blur(4px)}
+#ghDlg.on{display:grid}
+.gh-box{width:min(520px,90vw);background:var(--ux-surface);border-radius:26px;padding:28px;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.gh-box h3{margin:0 0 8px;font-size:24px}
+.gh-box p{margin:0 0 20px;color:var(--ux-ink-2);font-size:16px;line-height:1.55}
+.gh-acts{display:flex;gap:10px}
+.gh-acts button{flex:1;height:58px;border:0;border-radius:16px;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+#ghYes{background:#24324a;color:#fff}#ghNo{background:var(--ux-surface-2);color:var(--ux-ink-2);box-shadow:0 0 0 1px var(--ux-line)}
 @media(max-width:600px){main{padding:20px}.grid{grid-template-columns:repeat(2,1fr);gap:14px}#clock{font-size:42px}.welcome h1{font-size:20px}}
 </style>
 </head>
@@ -118,11 +128,12 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
   <nav class="grid" aria-label="허브 터치 메뉴">
     <button class="ux u050 blue" id="showClock" type="button"><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">◷</span><strong>시계</strong><small>시간에 집중하는 화면</small></span></button>
     <button class="ux u050 meet" id="showMeet" type="button"><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">◉</span><strong>구글 미트</strong><small>QR로 회의 참여</small></span></button>
-    <a class="ux u050 mint" href="https://cap89.com/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">⌂</span><strong>CAP89</strong><small>나의 웹 공간</small></span></a>
-    <a class="ux u050 peach" href="https://class.yulpo.es.kr/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">▦</span><strong>수업 교실</strong><small>배움이 시작되는 곳</small></span></a>
-    <a class="ux u050" href="https://gone.cap89.com/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">◈</span><strong>G-ONE</strong><small>즐겨 찾는 서비스</small></span></a>
-    <a class="ux u050" href="https://gas.cap89.com/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">⌘</span><strong>GAS LAB</strong><small>앱과 도구 둘러보기</small></span></a>
+    <a class="ux u050 mint" href="https://cap89.com/" data-open data-site><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">⌂</span><strong>CAP89</strong><small>나의 웹 공간</small></span></a>
+    <a class="ux u050 peach" href="https://class.yulpo.es.kr/" data-open data-site><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">▦</span><strong>수업 교실</strong><small>배움이 시작되는 곳</small></span></a>
+    <a class="ux u050" href="https://gone.cap89.com/" data-open data-site><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">◈</span><strong>G-ONE</strong><small>즐겨 찾는 서비스</small></span></a>
+    <a class="ux u050" href="https://gas.cap89.com/" data-open data-site><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">⌘</span><strong>GAS LAB</strong><small>앱과 도구 둘러보기</small></span></a>
     <button class="ux u050" id="reload" type="button"><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">↻</span><strong>화면 새로고침</strong><small>시작 화면 다시 불러오기</small></span></button>
+    <button class="ux u050 gh" id="googleHome" type="button"><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">⏻</span><strong>구글 홈으로</strong><small>허브 기본 화면으로 나가기</small></span></button>
   </nav>
   <footer>사이트는 이 화면 안에서 열리고, 왼쪽 아래 <b>HOME</b> 버튼으로 언제든 돌아옵니다. 글자를 칠 때는 오른쪽 아래 <b>키보드</b> 버튼을 누르세요. 화면이 비어 있으면 ‘직접 열기’를 누르세요(이때는 관리자 화면에서 허브 시작 화면을 다시 전송해야 돌아옵니다).</footer>
 </main>
@@ -148,6 +159,7 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
     <p class="mt-note">허브에는 카메라가 없고 이 화면에서는 구글 로그인·마이크 권한을 줄 수 없어, 통화는 휴대폰·태블릿으로 참여하는 것을 권장합니다. ‘허브에서 열기’를 누른 뒤에는 관리자 화면에서 허브 시작 화면을 다시 전송해야 돌아옵니다.</p>
   </div>
 </section>
+<div id="ghDlg" role="dialog" aria-modal="true" aria-labelledby="ghTitle"><div class="gh-box"><h3 id="ghTitle">구글 홈 화면으로 돌아갈까요?</h3><p id="ghMsg">화면 전송을 끝내고 네스트 허브 기본 화면으로 돌아갑니다.<br>자동 재전송과 예약도 함께 멈춥니다.</p><div class="gh-acts"><button type="button" id="ghNo">취소</button><button type="button" id="ghYes">돌아가기</button></div></div></div>
 <section id="clockView" aria-label="큰 시계"><div id="bigClock"></div><div id="bigDate"></div></section>
 <button type="button" class="ux u450-home" id="home" aria-label="처음 화면으로"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.5 13 14 5l9.5 8"/><path d="M7.5 11v11.5h13V11"/><path d="M11.8 22.5v-6h4.4v6"/></svg>HOME</button>
 <button type="button" id="openTop">직접 열기 ↗</button>
@@ -166,7 +178,7 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
   frame.addEventListener('load',function(){if(current)note.style.display='none';});
   home.addEventListener('click',goHome);
   openTop.addEventListener('click',function(){if(current)location.href=current;});
-  document.querySelectorAll('[data-open]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();openSite(a.href);});});
+  document.querySelector('nav.grid').addEventListener('click',function(e){var a=e.target.closest('[data-open]');if(!a)return;e.preventDefault();openSite(a.href);});
   document.getElementById('showClock').addEventListener('click',function(){clockView.classList.add('on');home.classList.add('on');});
   document.getElementById('reload').addEventListener('click',function(){location.reload();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Home')goHome();});
@@ -195,9 +207,35 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
   document.addEventListener('keydown',function(e){if(!meetView.classList.contains('on'))return;if(/^[a-zA-Z]$/.test(e.key)&&letters.length<10){letters+=e.key.toLowerCase();render();}else if(e.key==='Backspace'){letters=letters.slice(0,-1);render();}});
   var qp=new URLSearchParams(location.search);if(qp.has('meet'))showMeet(qp.get('meet'));else if(qp.get('view')==='meet')showMeet();
 
+  /* 사이트 목록: 관리자 화면 '허브 메뉴' 탭에서 고친 목록을 불러옵니다. 실패하면 마지막 목록(또는 기본 타일)을 씁니다. */
+  var ENDPOINT='https://script.google.com/macros/s/AKfycbxFJ7fybwCSlFZJBIXkra6Lve0Op1NX4hL6Npc8FgwnT44TTjgWR-TnPrH3BJxd_ckJ/exec';
+  var nav=document.querySelector('nav.grid'),COLORS=['blue','mint','peach','meet'];
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+  function drawSites(list){if(!Array.isArray(list)||!list.length)return;var anchor=document.getElementById('reload');
+    nav.querySelectorAll('[data-site]').forEach(function(n){n.remove();});
+    list.forEach(function(it){if(!/^https?:\/\//i.test(it.url||''))return;var a=document.createElement('a');a.className='ux u050'+(COLORS.indexOf(it.color)>-1?' '+it.color:'');a.href=it.url;a.setAttribute('data-open','');a.setAttribute('data-site','');
+      a.innerHTML='<span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">'+esc(it.icon||'◇')+'</span><strong>'+esc(it.name)+'</strong><small>'+esc(it.sub)+'</small></span>';
+      nav.insertBefore(a,anchor);tilt(a);});}
+  try{drawSites(JSON.parse(localStorage.getItem('jpHubMenu')||'null'));}catch(_){}
+  function loadMenu(){fetch(ENDPOINT+'?hub=menu',{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){if(r&&r.ok){drawSites(r.data);try{localStorage.setItem('jpHubMenu',JSON.stringify(r.data));}catch(_){}}}).catch(function(){});}
+  loadMenu();setInterval(function(){if(!home.classList.contains('on'))loadMenu();},5*60000);
+
+  /* 구글 홈으로: 이 허브의 화면 전송을 끝내 네스트 허브 기본 화면으로 돌아갑니다 (기기 ID는 관리자 화면이 주소 # 뒤에 붙여 보냄) */
+  var ghDlg=document.getElementById('ghDlg'),ghMsg=document.getElementById('ghMsg'),ghYes=document.getElementById('ghYes'),ghNo=document.getElementById('ghNo'),ghDefault=ghMsg.innerHTML;
+  function deviceId(){var m=(location.hash+'&'+location.search).match(/device=([0-9a-f-]{36})/i);return m?m[1]:'';}
+  function ghOpen(){ghMsg.innerHTML=ghDefault;ghYes.style.display='';ghYes.disabled=false;ghNo.textContent='취소';
+    if(!deviceId()){ghMsg.innerHTML='이 화면은 기기 정보 없이 열렸어요.<br>관리자 화면에서 <b>시작 화면으로 돌리기</b>를 한 번 누르면 이 버튼을 쓸 수 있습니다.';ghYes.style.display='none';ghNo.textContent='닫기';}
+    ghDlg.classList.add('on');}
+  document.getElementById('googleHome').addEventListener('click',ghOpen);
+  ghNo.addEventListener('click',function(){ghDlg.classList.remove('on');});
+  ghYes.addEventListener('click',function(){ghYes.disabled=true;ghMsg.textContent='요청을 보내는 중…';
+    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'hubExit',device:deviceId()}),redirect:'follow'}).then(function(r){return r.json();})
+    .then(function(r){if(!r.ok)throw Error(r.error);ghMsg.innerHTML='접수했어요. 잠시 뒤(10초~1분) 구글 홈 화면으로 돌아갑니다.<br>PC의 에이전트가 켜져 있어야 합니다.';ghYes.style.display='none';ghNo.textContent='닫기';})
+    .catch(function(e){ghMsg.textContent='요청하지 못했어요: '+(e.message||'네트워크 오류');ghYes.disabled=false;});});
+
   /* #050 기울기: 마우스는 따라 기울고, 터치는 누른 자리 쪽으로 눌리듯 기움 */
   var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('.u050').forEach(function(root){
+  function tilt(root){if(root.dataset.tilt)return;root.dataset.tilt='1';
     function set(e){var r=root.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;x=Math.max(0,Math.min(1,x));y=Math.max(0,Math.min(1,y));
       root.classList.add('is-live');root.style.setProperty('--mx',(x*100).toFixed(1)+'%');root.style.setProperty('--my',(y*100).toFixed(1)+'%');
       if(rm)return;root.style.setProperty('--tx',(x-.5).toFixed(3));root.style.setProperty('--ty',(y-.5).toFixed(3));
@@ -208,7 +246,8 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
     root.addEventListener('pointerup',function(){root.classList.remove('is-down');setTimeout(reset,180);});
     root.addEventListener('pointercancel',reset);
     root.addEventListener('pointerleave',reset);
-  });
+  }
+  document.querySelectorAll('.u050').forEach(tilt);
 })();
 </script>
 </body>
