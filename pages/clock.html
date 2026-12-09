@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>교실 시정표 시계</title>
+<link rel="stylesheet" href="hub-page.css">
+<style>
+.main{flex:1;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;min-height:0}
+.now-card{padding:30px 34px;border-radius:30px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.label{font-size:20px;color:var(--ink3);font-weight:700}
+.period{display:flex;align-items:center;gap:14px;font-size:64px;font-weight:900;letter-spacing:-.04em;line-height:1.1;margin:6px 0 16px}
+.period .ic{font-size:54px}
+.left{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+.left b{font-size:58px;font-weight:800;color:var(--ink)}
+.left span{font-size:22px;color:var(--ink3);font-weight:700}
+.next{margin-top:16px;font-size:22px;color:var(--ink2);font-weight:700}
+.next em{font-style:normal;color:var(--sky)}
+.clock{text-align:right}
+.clock .ap{font-size:30px;color:var(--ink3);font-weight:800}
+.clock .t{font-size:136px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.clock .s{font-size:40px;color:var(--ink3);font-weight:800;margin-left:4px}
+.clock .d{font-size:24px;color:var(--ink2);font-weight:700;margin-top:10px}
+.line{display:flex;gap:8px;margin-top:20px}
+.chip{flex:1;min-width:0;padding:10px 6px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);text-align:center;color:var(--ink3);font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip small{display:block;font-size:13px;font-weight:600;opacity:.8;margin-top:2px}
+.chip.done{opacity:.35}
+.chip.cur{background:linear-gradient(135deg,rgba(123,155,255,.35),rgba(103,210,255,.25));color:var(--ink);box-shadow:inset 0 0 0 2px var(--blue)}
+.is-break .period{color:var(--mint)}
+.is-break .bar>i{background:linear-gradient(90deg,#6fe0c6,#67d2ff)}
+.soon .left b{color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="top"><span class="tag" id="title">🏫 우리 반 시정표</span><span class="now" id="setName"></span></div>
+  <div class="main">
+    <div class="now-card" id="card">
+      <div class="label" id="label">지금은</div>
+      <div class="period"><span class="ic" id="icon">⏰</span><span id="pname">불러오는 중</span></div>
+      <div class="left"><b class="num" id="remain">-</b><span id="remainLabel"></span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="next" id="next"></div>
+    </div>
+    <div class="clock">
+      <div><span class="ap" id="ap"></span></div>
+      <div><span class="t num grad" id="time">--:--</span><span class="s num" id="sec"></span></div>
+      <div class="d" id="date"></div>
+    </div>
+  </div>
+  <div class="line" id="line"></div>
+  <div class="offline" id="offline">⚠ 연결이 끊겨 저장된 시정표로 표시 중</div>
+</div>
+<script src="hub-page.js"></script>
+<script>
+(function(){
+  var FALLBACK={title:'우리 반 시정표',days:{1:'기본',2:'기본',3:'기본',4:'기본',5:'기본'},sets:{'기본':[
+    {name:'1교시',start:'09:00',end:'09:40',icon:'📘'},{name:'2교시',start:'09:50',end:'10:30',icon:'📗'},
+    {name:'3교시',start:'10:50',end:'11:30',icon:'📙'},{name:'4교시',start:'11:40',end:'12:20',icon:'📕'},
+    {name:'점심시간',start:'12:20',end:'13:10',icon:'🍚'},{name:'5교시',start:'13:10',end:'13:50',icon:'📓'},
+    {name:'6교시',start:'14:00',end:'14:40',icon:'📔'}]}};
+  var src=Hub.param('src','data/schedule.json');
+  var data=FALLBACK,blocks=[],setName='';
+  var $=function(id){return document.getElementById(id)};
+
+  function toMin(t){var p=String(t).split(':');return (+p[0])*60+(+p[1])}
+  function build(){
+    var d=Hub.kst();
+    setName=Hub.param('set','')||(data.days||{})[d.getDay()]||'';
+    var list=((data.sets||{})[setName]||[]).slice().sort(function(a,b){return toMin(a.start)-toMin(b.start)});
+    blocks=[];
+    list.forEach(function(p,i){
+      if(i>0){var prevEnd=toMin(list[i-1].end),st=toMin(p.start);
+        if(st>prevEnd)blocks.push({name:'쉬는 시간',s:prevEnd,e:st,icon:'☕',brk:true});}
+      blocks.push({name:p.name,s:toMin(p.start),e:toMin(p.end),icon:p.icon||'📘',brk:/쉬는|놀이|점심/.test(p.name)});
+    });
+    $('title').textContent='🏫 '+(data.title||'우리 반 시정표');
+    $('setName').textContent=setName?setName+' 시정':'';
+    var line=$('line');line.innerHTML='';
+    blocks.filter(function(b){return b.name!=='쉬는 시간'}).forEach(function(b){
+      var c=document.createElement('div');c.className='chip';c.dataset.s=b.s;c.dataset.e=b.e;
+      c.innerHTML=b.name.replace(/</g,'&lt;')+'<small>'+fmt(b.s)+'</small>';line.appendChild(c);
+    });
+  }
+  function fmt(m){return Hub.pad(Math.floor(m/60))+':'+Hub.pad(m%60)}
+
+  function tick(){
+    var d=Hub.kst(),c=Hub.clockText(d);
+    $('ap').textContent=c.ap;$('time').textContent=c.time;$('sec').textContent=c.sec;$('date').textContent=Hub.dateText(d);
+    var nowS=d.getHours()*3600+d.getMinutes()*60+d.getSeconds(),nowM=nowS/60;
+    var card=$('card'),cur=null,next=null;
+    for(var i=0;i<blocks.length;i++){
+      if(nowM>=blocks[i].s&&nowM<blocks[i].e){cur=blocks[i];next=blocks[i+1]||null;break}
+      if(nowM<blocks[i].s){next=blocks[i];break}
+    }
+    card.classList.toggle('is-break',!!(cur&&cur.brk));
+    var remain,total,label,name,icon;
+    if(!blocks.length){name='오늘은 쉬는 날';icon='🌈';label='';remain='';total=0}
+    else if(cur){name=cur.name;icon=cur.icon;remain=cur.e*60-nowS;total=(cur.e-cur.s)*60;label=cur.brk?'후 수업 시작':'남음'}
+    else if(next){name=nowM<blocks[0].s?'곧 하루가 시작돼요':'잠깐 쉬어요';icon='🌤️';remain=next.s*60-nowS;total=0;label='후 '+next.name}
+    else{name='오늘 수업 끝';icon='🎉';remain='';total=0;label='수고했어요!'}
+    $('pname').textContent=name;$('icon').textContent=icon;
+    $('label').textContent=cur?'지금은':(next?'다음 일정까지':'');
+    $('remain').textContent=remain===''?'':Hub.mmss(remain);
+    $('remainLabel').textContent=label;
+    $('bar').style.width=total?Math.min(100,(1-remain/total)*100)+'%':(remain===''?'100%':'0%');
+    card.classList.toggle('soon',remain!==''&&remain<=120);
+    var after=cur?next:null;
+    $('next').innerHTML=after?'다음 · <em>'+after.name.replace(/</g,'&lt;')+'</em> '+fmt(after.s)+' 시작':'';
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(ch){
+      var s=+ch.dataset.s,e=+ch.dataset.e;ch.classList.toggle('cur',nowM>=s&&nowM<e);ch.classList.toggle('done',nowM>=e);
+    });
+  }
+  function load(){return Hub.loadJSON(src,FALLBACK).then(function(j){data=j||FALLBACK;build();tick()})}
+  load();setInterval(tick,1000);setInterval(load,10*60*1000);Hub.reloadAtMidnight();
+})();
+</script>
+</body>
+</html>

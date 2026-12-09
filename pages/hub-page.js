@@ -1,0 +1,65 @@
+/* 네스트 허브 전용 페이지 공통 도우미
+   - 한국 시각 계산, 주소 파라미터 읽기, JSON 불러오기(실패 시 마지막 데이터 사용), 자정 자동 새로고침 */
+(function(){
+  var DAYS=['일','월','화','수','목','금','토'];
+
+  function kst(){
+    // 허브의 시간대 설정과 무관하게 한국 시각을 씁니다.
+    var d=new Date(), utc=d.getTime()+d.getTimezoneOffset()*60000;
+    return new Date(utc+9*3600000);
+  }
+  function pad(n){return (n<10?'0':'')+n}
+  function hhmm(d){return pad(d.getHours())+':'+pad(d.getMinutes())}
+  function clockText(d){
+    var h=d.getHours(),ap=h<12?'오전':'오후',h12=h%12||12;
+    return {ap:ap,time:h12+':'+pad(d.getMinutes()),sec:pad(d.getSeconds())};
+  }
+  function dateText(d){return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+DAYS[d.getDay()]+'요일'}
+  function mmss(total){
+    total=Math.max(0,Math.round(total));
+    var h=Math.floor(total/3600),m=Math.floor(total%3600/60),s=total%60;
+    return (h?h+':'+pad(m):m)+':'+pad(s);
+  }
+  function param(name,def){
+    var v=new URLSearchParams(location.search).get(name);
+    return v===null||v===''?def:v;
+  }
+  function store(key,val){
+    try{ if(val===undefined){var r=localStorage.getItem(key);return r?JSON.parse(r):null}
+         localStorage.setItem(key,JSON.stringify(val)); }catch(e){return null}
+  }
+  // url → JSON. 실패하면 마지막으로 받은 값, 그것도 없으면 fallback.
+  function loadJSON(url,fallback){
+    var key='hubpage:'+url;
+    return fetch(url+(url.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(function(j){store(key,j);setOffline(false);return j})
+      .catch(function(){setOffline(true);return store(key)||fallback});
+  }
+  function setOffline(on){
+    var el=document.getElementById('offline');
+    if(el)el.classList.toggle('on',!!on);
+  }
+  // 날짜가 바뀌면 페이지를 새로 읽어 하루 데이터를 갱신합니다.
+  function reloadAtMidnight(){
+    var day=kst().getDate();
+    setInterval(function(){ if(kst().getDate()!==day) location.reload(); },30000);
+  }
+  // 짧은 알림음 (자동 재생이 막혀 있으면 조용히 넘어갑니다)
+  var ac=null;
+  function beep(times,freq){
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended')ac.resume();
+      for(var i=0;i<(times||1);i++){
+        var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*0.45;
+        o.type='sine';o.frequency.value=freq||880;
+        g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
+        o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.4);
+      }
+    }catch(e){}
+  }
+  window.Hub={kst:kst,pad:pad,hhmm:hhmm,clockText:clockText,dateText:dateText,mmss:mmss,
+    param:param,loadJSON:loadJSON,reloadAtMidnight:reloadAtMidnight,beep:beep,store:store};
+})();

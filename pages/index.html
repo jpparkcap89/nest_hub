@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>허브 전용 페이지 · JP Nest Hub Manager</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1100px 600px at 0% -10%,#dfe8ff 0,transparent 60%),radial-gradient(900px 500px at 110% 110%,#ffe9d6 0,transparent 55%),var(--ux-page);color:var(--ink);font-family:var(--font);word-break:keep-all;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 60px}
+.back{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px}
+h1{font-size:40px;letter-spacing:-.04em;margin:14px 0 8px}
+h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:17px;margin:0 0 26px;line-height:1.6}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px}
+.rules span{padding:8px 14px;border-radius:999px;background:var(--panel);box-shadow:0 0 0 1px var(--panel-line),var(--shadow-sm);font-size:14px;font-weight:700;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.card{background:var(--panel);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--panel-line),var(--shadow);padding:18px;display:flex;flex-direction:column;backdrop-filter:blur(14px)}
+.prev{position:relative;width:100%;aspect-ratio:1024/600;border-radius:16px;overflow:hidden;background:#0d1424}
+.prev iframe{position:absolute;left:0;top:0;width:1024px;height:600px;border:0;transform-origin:0 0;pointer-events:none}
+.card h2{font-size:21px;margin:16px 0 4px;letter-spacing:-.02em}
+.card p{margin:0 0 12px;color:var(--muted);font-size:14.5px;line-height:1.55}
+.fields{display:grid;gap:8px;margin-bottom:12px}
+.fields label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.fields input{font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:0;background:var(--field);box-shadow:inset 0 0 0 1px var(--hairline);color:var(--ink)}
+.url{margin-top:auto;display:flex;gap:8px;align-items:center}
+.url code{flex:1;min-width:0;font-size:12.5px;padding:10px 12px;border-radius:12px;background:var(--soft);color:var(--primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.url button,.url a{flex:none;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-decoration:none}
+.url button{background:var(--primary);color:#fff}
+.url a{background:var(--field);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hairline)}
+.data{margin-top:34px;padding:22px 24px;border-radius:var(--r-lg);background:var(--panel);box-shadow:0 0 0 1px var(--panel-line),var(--shadow-sm);font-size:15px;line-height:1.7;color:var(--ink)}
+.data h3{margin:0 0 8px;font-size:18px}
+.data code{background:var(--soft);color:var(--primary);padding:2px 6px;border-radius:6px;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:#24324a;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 관리 화면으로</a>
+  <h1><span>허브 전용 페이지</span></h1>
+  <p class="lead">버튼도 메뉴도 없는 네스트 허브에 맞춰 만든 페이지입니다. 띄워 두기만 하면 스스로 움직입니다.<br>필요한 값을 넣어 주소를 복사한 뒤 관리 화면의 <b>화면 전송</b>, <b>예약 전송</b>, <b>허브 메뉴</b>에 붙여 넣으세요.</p>
+  <div class="rules"><span>📐 1024×600 한 화면</span><span>🔄 자동 갱신·자정 새로고침</span><span>🧭 설정은 주소 파라미터로</span><span>👆 터치는 화면 전체 한 번(멈춤/계속)</span><span>🌙 오래 켜 둬도 편한 어두운 바탕</span></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="data">
+    <h3>🗂 내용 고치기</h3>
+    시정표·질문·전광판·활동 단계 내용은 저장소의 <code>pages/data/</code> 폴더에 있는 JSON 파일에서 고칩니다.
+    <code>schedule.json</code>(요일별 시정표), <code>questions.json</code>(오늘의 질문, 날짜 지정 가능), <code>board.json</code>(전광판 소식, 만료일 지정 가능), <code>steps.json</code>(활동 묶음)을 고쳐 커밋하면 허브는 몇 분 안에 새 내용을 불러옵니다.
+    인터넷이 잠시 끊겨도 마지막으로 받은 내용을 계속 보여 줍니다.
+  </div>
+</div>
+<div class="toast" id="toast">주소를 복사했어요</div>
+<script>
+(function(){
+  var base=new URL('./',location.href).href;
+  var PAGES=[
+    {file:'clock.html',name:'⏰ 교실 시정표 시계',desc:'지금 몇 교시인지, 남은 시간, 다음 일정을 크게 보여 줍니다. 요일마다 다른 시정표를 쓸 수 있습니다.',
+      fields:[{k:'set',l:'시정표 이름 (비우면 요일에 맞게 자동)',v:''}]},
+    {file:'timer.html',name:'⏱️ 수업 타이머',desc:'보내는 순간 시작합니다. 마지막 1분은 노란색, 끝나면 화면이 깜빡이며 알림음이 울립니다. 화면을 누르면 멈춤/계속.',
+      fields:[{k:'min',l:'분',v:'5'},{k:'label',l:'할 일',v:'모둠 토의'},{k:'done',l:'끝났을 때 문구',v:'정리해요!'},{k:'at',l:'시작 시각 고정 HH:MM (선택, 다시 전송돼도 이어서 계산)',v:''}]},
+    {file:'steps.html',name:'🧭 활동 단계 안내',desc:'수업 활동을 단계별로 안내하고 시간이 되면 다음 단계로 넘어갑니다. 저장된 묶음을 쓰거나 주소에 바로 적을 수 있습니다.',
+      fields:[{k:'set',l:'저장된 활동 묶음 이름',v:'질문수업'},{k:'s',l:'또는 직접 입력: 이름,분|이름,분',v:''},{k:'title',l:'제목 (선택)',v:''}]},
+    {file:'question.html',name:'💡 오늘의 질문',desc:'질문 기반 탐구용. 날마다 질문 하나를 크게 보여 주고, 잠시 뒤 생각 힌트가 나타납니다.',
+      fields:[{k:'q',l:'질문 직접 입력 (비우면 목록에서 자동)',v:''},{k:'hint',l:'힌트 (선택)',v:''}]},
+    {file:'board.html',name:'📣 학급 전광판',desc:'칭찬·알림·약속을 카드로 돌려 가며 보여 줍니다. 만료일이 지난 소식은 자동으로 빠집니다.',
+      fields:[{k:'msg',l:'소식 직접 입력 (| 로 구분, 비우면 board.json)',v:''},{k:'title',l:'제목 (선택)',v:''},{k:'sec',l:'넘김 간격(초)',v:''}]}
+  ];
+  var grid=document.getElementById('grid');
+  PAGES.forEach(function(p){
+    var c=document.createElement('div');c.className='card';
+    c.innerHTML='<div class="prev"><iframe loading="lazy" tabindex="-1" title="'+p.name+' 미리보기"></iframe></div>'+
+      '<h2>'+p.name+'</h2><p>'+p.desc+'</p><div class="fields"></div>'+
+      '<div class="url"><code></code><button type="button">복사</button><a target="_blank" rel="noopener">열기</a></div>';
+    var f=c.querySelector('.fields');
+    p.fields.forEach(function(x){
+      var l=document.createElement('label');l.textContent=x.l;
+      var i=document.createElement('input');i.value=x.v;i.dataset.k=x.k;l.appendChild(i);f.appendChild(l);
+    });
+    var frame=c.querySelector('iframe'),code=c.querySelector('code'),a=c.querySelector('a'),t;
+    function url(){
+      var q=new URLSearchParams();
+      f.querySelectorAll('input').forEach(function(i){if(i.value.trim())q.set(i.dataset.k,i.value.trim())});
+      var s=q.toString();return base+p.file+(s?'?'+s:'');
+    }
+    function update(load){var u=url();code.textContent=u;a.href=u;if(load)frame.src=u}
+    f.addEventListener('input',function(){update(false);clearTimeout(t);t=setTimeout(function(){update(true)},700)});
+    c.querySelector('button').addEventListener('click',function(){
+      var u=url();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(toast,function(){prompt('주소를 복사하세요',u)});
+    });
+    grid.appendChild(c);update(true);
+  });
+  function fit(){document.querySelectorAll('.prev').forEach(function(b){b.querySelector('iframe').style.transform='scale('+(b.clientWidth/1024)+')'})}
+  addEventListener('resize',fit);fit();
+  function toast(){var el=document.getElementById('toast');el.classList.add('on');setTimeout(function(){el.classList.remove('on')},1600)}
+})();
+</script>
+</body>
+</html>

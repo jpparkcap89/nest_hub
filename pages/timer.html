@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>수업 타이머</title>
+<link rel="stylesheet" href="hub-page.css">
+<style>
+.main{flex:1;display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center;min-height:0;padding:0 10px}
+.ring{position:relative;width:420px;height:420px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:26}
+.ring .track{stroke:rgba(255,255,255,.08)}
+.ring .prog{stroke:url(#g);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .4s}
+.ring .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .big{font-size:104px;font-weight:900;letter-spacing:-.05em;line-height:1}
+.ring .sub{font-size:20px;color:var(--ink3);font-weight:700;margin-top:6px}
+.info .label{font-size:22px;color:var(--ink3);font-weight:700}
+.info h1{font-size:60px;margin:8px 0 18px;font-weight:900;letter-spacing:-.04em;line-height:1.15}
+.info .end{font-size:24px;color:var(--ink2);font-weight:700}
+.info .end b{color:var(--sky)}
+.state{display:inline-block;margin-top:22px;padding:8px 18px;border-radius:999px;font-size:20px;font-weight:800;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2)}
+body.warn .big{color:var(--amber)}
+body.warn .prog{stroke:var(--amber)}
+body.paused .ring{opacity:.55}
+body.done{animation:flash 1.6s ease-in-out infinite}
+body.done .big{color:var(--pink)}
+@keyframes flash{0%,100%{background-color:var(--bg)}50%{background-color:#3a1424}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="top"><span class="tag">⏱️ 수업 타이머</span><span class="now num" id="now"></span></div>
+  <div class="main">
+    <div class="ring">
+      <svg viewBox="0 0 440 440" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b9bff"/><stop offset=".55" stop-color="#67d2ff"/><stop offset="1" stop-color="#6fe0c6"/></linearGradient></defs>
+        <circle class="track" cx="220" cy="220" r="190"/>
+        <circle class="prog" id="prog" cx="220" cy="220" r="190"/>
+      </svg>
+      <div class="mid"><div><div class="big num" id="big">--:--</div><div class="sub" id="sub">남은 시간</div></div></div>
+    </div>
+    <div class="info">
+      <div class="label" id="kicker">지금 할 일</div>
+      <h1 id="label">집중 시간</h1>
+      <div class="end" id="end"></div>
+      <div class="state" id="state">▶ 진행 중</div>
+    </div>
+  </div>
+  <div class="hint" id="hint">화면을 누르면 멈춤 · 다시 누르면 계속</div>
+</div>
+<script src="hub-page.js"></script>
+<script>
+(function(){
+  // 주소 예: timer.html?min=5&label=모둠 토의&done=정리해요   (at=HH:MM 이면 그 시각부터 계산)
+  var total=Math.max(1,(parseFloat(Hub.param('min','5'))||0)*60+(parseFloat(Hub.param('sec','0'))||0));
+  var label=Hub.param('label','집중 시간'),doneMsg=Hub.param('done','시간이 끝났어요!'),sound=Hub.param('sound','1')!=='0';
+  var $=function(id){return document.getElementById(id)};
+  var R=190,C=2*Math.PI*R,prog=$('prog');prog.style.strokeDasharray=C;
+  $('label').textContent=label;document.title=label+' · 타이머';
+
+  var start=Date.now(),at=Hub.param('at','');
+  if(/^\d{1,2}:\d{2}$/.test(at)){
+    var k=Hub.kst(),p=at.split(':'),diff=(k.getHours()*3600+k.getMinutes()*60+k.getSeconds())-((+p[0])*3600+(+p[1])*60);
+    if(diff>=0&&diff<total+3600)start=Date.now()-diff*1000;
+  }
+  var pausedAt=0,pausedTotal=0,rang=false;
+  function showEnd(left){
+    var e=Hub.clockText(new Date(Hub.kst().getTime()+left*1000));
+    $('end').innerHTML=pausedAt?'멈춘 동안은 시간이 흐르지 않아요':'<b>'+e.ap+' '+e.time+'</b>에 끝나요';
+  }
+
+  function elapsed(){return ((pausedAt||Date.now())-start-pausedTotal)/1000}
+  function tick(){
+    var k=Hub.kst(),c=Hub.clockText(k);$('now').textContent=c.ap+' '+c.time;
+    var left=total-elapsed(),b=document.body;
+    if(left>0){
+      $('big').textContent=Hub.mmss(Math.ceil(left));$('sub').textContent='남은 시간';
+      prog.style.strokeDashoffset=C*(1-left/total);
+      b.classList.toggle('warn',left<=60);b.classList.remove('done');showEnd(left);
+    }else{
+      $('big').textContent='+'+Hub.mmss(-left);$('sub').textContent='지난 시간';
+      prog.style.strokeDashoffset=C;b.classList.remove('warn');b.classList.add('done');
+      $('label').textContent=doneMsg;$('state').textContent='🔔 시간 끝';$('end').textContent=label+' 끝';$('kicker').textContent='⏰ 알림';$('hint').textContent='';
+      if(!rang){rang=true;if(sound)Hub.beep(3,988);}
+    }
+  }
+  document.addEventListener('pointerup',function(){
+    if(document.body.classList.contains('done'))return;
+    if(pausedAt){pausedTotal+=Date.now()-pausedAt;pausedAt=0;$('state').textContent='▶ 진행 중';document.body.classList.remove('paused')}
+    else{pausedAt=Date.now();$('state').textContent='⏸ 잠시 멈춤';document.body.classList.add('paused')}
+  });
+  tick();setInterval(tick,250);
+})();
+</script>
+</body>
+</html>

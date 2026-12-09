@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>활동 단계 안내</title>
+<link rel="stylesheet" href="hub-page.css">
+<style>
+.main{flex:1;display:grid;grid-template-columns:1.35fr .9fr;gap:24px;margin-top:18px;min-height:0}
+.cur{padding:28px 32px;border-radius:30px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column}
+.cur .no{font-size:20px;font-weight:800;color:var(--sky)}
+.cur .name{display:flex;align-items:center;gap:14px;font-size:58px;font-weight:900;letter-spacing:-.04em;line-height:1.1;margin:10px 0 8px}
+.cur .name .ic{font-size:52px}
+.cur .tip{font-size:24px;color:var(--ink2);font-weight:600;min-height:32px}
+.cur .left{margin-top:auto;display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+.cur .left b{font-size:76px;font-weight:900;letter-spacing:-.04em}
+.cur .left span{font-size:22px;color:var(--ink3);font-weight:700}
+.list{display:flex;flex-direction:column;gap:8px;min-height:0}
+.step{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);font-size:21px;font-weight:800;color:var(--ink3)}
+.step .n{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:17px}
+.step .t{margin-left:auto;font-size:17px;font-weight:700}
+.step.done{opacity:.4}.step.done .n{background:var(--mint);color:#0d1424}
+.step.on{color:var(--ink);background:linear-gradient(135deg,rgba(123,155,255,.32),rgba(103,210,255,.2));box-shadow:inset 0 0 0 2px var(--blue)}
+.step.on .n{background:var(--blue);color:#0d1424}
+body.warn .cur .left b{color:var(--amber)}
+body.paused .cur{opacity:.55}
+body.finish .cur .name{color:var(--mint)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="top"><span class="tag" id="title">🧭 활동 단계</span><span class="now num" id="total"></span></div>
+  <div class="main">
+    <div class="cur rise" id="cur">
+      <div class="no" id="no"></div>
+      <div class="name"><span class="ic" id="icon">🧭</span><span id="name">불러오는 중</span></div>
+      <div class="tip" id="tip"></div>
+      <div class="left"><b class="num" id="left"></b><span id="leftLabel"></span></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+  <div class="hint" id="hint">화면을 누르면 멈춤 · 다시 누르면 계속</div>
+  <div class="offline" id="offline">⚠ 연결이 끊겨 저장된 활동으로 표시 중</div>
+</div>
+<script src="hub-page.js"></script>
+<script>
+(function(){
+  // 주소 예: steps.html?set=질문수업   또는  steps.html?s=질문 만들기,5|모둠 토의,10|발표,5&title=과학 탐구
+  var $=function(id){return document.getElementById(id)};
+  var steps=[],start=Date.now(),pausedAt=0,pausedTotal=0,lastIdx=-2;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  function fromParam(s){
+    return s.split('|').map(function(part){
+      var a=part.split(',');return {name:a[0].trim(),min:parseFloat(a[1])||5,icon:(a[2]||'').trim()||'📌',tip:(a[3]||'').trim()};
+    }).filter(function(x){return x.name});
+  }
+  function setup(list,title){
+    steps=list.length?list:[{name:'활동',min:10,icon:'📌'}];
+    $('title').textContent='🧭 '+title;
+    var acc=0;
+    $('list').innerHTML=steps.map(function(s,i){
+      s.from=acc;acc+=s.min*60;s.to=acc;
+      return '<div class="step" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+esc(s.name)+'<span class="t">'+s.min+'분</span></div>';
+    }).join('');
+    tick();
+  }
+  function elapsed(){return ((pausedAt||Date.now())-start-pausedTotal)/1000}
+  function tick(){
+    if(!steps.length)return;
+    var e=elapsed(),all=steps[steps.length-1].to,idx=-1;
+    for(var i=0;i<steps.length;i++)if(e<steps[i].to){idx=i;break}
+    $('total').textContent=idx<0?'전체 활동 끝':'전체 남은 시간 '+Hub.mmss(all-e);
+    if(idx!==lastIdx){
+      lastIdx=idx;var c=$('cur');c.classList.remove('rise');void c.offsetWidth;c.classList.add('rise');
+      if(idx>0)Hub.beep(1,784);if(idx<0)Hub.beep(3,988);
+    }
+    var b=document.body;
+    if(idx<0){
+      b.classList.add('finish');b.classList.remove('warn');
+      $('no').textContent='모든 단계 완료';$('icon').textContent='🎉';$('name').textContent='활동 끝! 수고했어요';
+      $('tip').textContent='';$('left').textContent='';$('leftLabel').textContent='';$('bar').style.width='100%';$('hint').textContent='';
+    }else{
+      var s=steps[idx],left=s.to-e;
+      $('no').textContent=(idx+1)+' / '+steps.length+' 단계';$('icon').textContent=s.icon||'📌';$('name').textContent=s.name;
+      $('tip').textContent=s.tip||'';$('left').textContent=Hub.mmss(Math.ceil(left));
+      var nx=steps[idx+1];$('leftLabel').textContent=nx?'후 '+nx.name:'후 활동 끝';
+      $('bar').style.width=Math.min(100,(1-left/(s.to-s.from))*100)+'%';
+      b.classList.toggle('warn',left<=60);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.step'),function(el){
+      var i=+el.dataset.i;el.classList.toggle('on',i===idx);el.classList.toggle('done',idx<0||i<idx);
+    });
+  }
+  document.addEventListener('pointerup',function(){
+    if(document.body.classList.contains('finish'))return;
+    if(pausedAt){pausedTotal+=Date.now()-pausedAt;pausedAt=0;document.body.classList.remove('paused');$('hint').textContent='화면을 누르면 멈춤 · 다시 누르면 계속'}
+    else{pausedAt=Date.now();document.body.classList.add('paused');$('hint').textContent='⏸ 멈춤 — 다시 누르면 계속'}
+  });
+
+  var inline=Hub.param('s',''),setName=Hub.param('set','질문수업'),title=Hub.param('title','');
+  if(inline){setup(fromParam(inline),title||'활동 단계')}
+  else{
+    Hub.loadJSON(Hub.param('src','data/steps.json'),{sets:{}}).then(function(j){
+      var sets=(j&&j.sets)||{},list=sets[setName]||sets[Object.keys(sets)[0]]||[];
+      start=Date.now();setup(list.map(function(x){return {name:x.name,min:+x.min||5,icon:x.icon,tip:x.tip}}),title||setName);
+    });
+  }
+  setInterval(tick,250);
+})();
+</script>
+</body>
+</html>
