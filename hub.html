@@ -62,7 +62,7 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
 .u450-home svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ux-spring)}
 .u450-home:hover svg{transform:translateY(-2px) scale(1.06)}
 @keyframes u450-in{from{opacity:0;transform:translateY(16px) scale(.6)}}
-#openTop{position:fixed;right:18px;bottom:18px;z-index:40;height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(255,255,255,.92);color:var(--ux-ink-2);font:inherit;font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--ux-line),0 10px 22px -12px var(--ux-shadow-strong);display:none;cursor:pointer}
+#openTop{position:fixed;right:96px;bottom:28px;z-index:40;height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(255,255,255,.92);color:var(--ux-ink-2);font:inherit;font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--ux-line),0 10px 22px -12px var(--ux-shadow-strong);display:none;cursor:pointer}
 #viewer.on ~ #openTop{display:block}
 
 /* 시계 화면 */
@@ -124,7 +124,7 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
     <a class="ux u050" href="https://gas.cap89.com/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">⌘</span><strong>GAS LAB</strong><small>앱과 도구 둘러보기</small></span></a>
     <button class="ux u050" id="reload" type="button"><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">↻</span><strong>화면 새로고침</strong><small>시작 화면 다시 불러오기</small></span></button>
   </nav>
-  <footer>사이트는 이 화면 안에서 열리고, 왼쪽 아래 <b>HOME</b> 버튼으로 언제든 돌아옵니다. 화면이 비어 있으면 ‘직접 열기’를 누르세요(이때는 관리자 화면에서 허브 시작 화면을 다시 전송해야 돌아옵니다).</footer>
+  <footer>사이트는 이 화면 안에서 열리고, 왼쪽 아래 <b>HOME</b> 버튼으로 언제든 돌아옵니다. 글자를 칠 때는 오른쪽 아래 <b>키보드</b> 버튼을 누르세요. 화면이 비어 있으면 ‘직접 열기’를 누르세요(이때는 관리자 화면에서 허브 시작 화면을 다시 전송해야 돌아옵니다).</footer>
 </main>
 
 <section id="viewer" aria-label="사이트 보기"><div id="viewerNote">불러오는 중…</div><iframe id="frame" title="열린 사이트" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe></section>
@@ -153,6 +153,7 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
 <button type="button" id="openTop">직접 열기 ↗</button>
 
 <script src="assets/qrcode.js"></script>
+<script src="assets/nest-kb.js" defer></script>
 <script>
 (function(){
   function tick(){var d=new Date(),t=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'}),date=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Seoul'});clock.textContent=t;bigClock.textContent=t;document.getElementById('date').textContent=date;bigDate.textContent=date;}
