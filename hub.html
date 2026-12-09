@@ -71,6 +71,40 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
 #bigClock{font-size:130px;font-weight:800;letter-spacing:-6px}
 #bigDate{font-size:24px;opacity:.85}
 
+/* 구글 미트 참여 화면 */
+.meet{--bg:linear-gradient(150deg,#e9f7ee,#d4efdd);--lip:#b2dcc0;--edge:#c8e8d3;--chip:#ffffffa8;--ring:#1e8e3e;--orb:radial-gradient(circle at 40% 35%,#c7ecd3,#94d4a9 75%)}
+#meetView{position:fixed;inset:0;z-index:20;display:none;background:radial-gradient(900px 500px at 0 0,#e3f4e8 0,transparent 60%),var(--ux-page);padding:22px 26px 96px;overflow:auto}
+#meetView.on{display:block}
+.mt-wrap{max-width:1100px;margin:auto;display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
+.mt-head{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.mt-head h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.mt-head span{font-size:13px;color:var(--ux-ink-3)}
+.mt-panel{background:var(--ux-surface);border-radius:22px;padding:18px;box-shadow:0 0 0 1px var(--ux-line),0 24px 40px -30px var(--ux-shadow-strong)}
+.mt-saved{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.mt-saved:empty{display:none}
+.mt-chip{border:0;border-radius:999px;padding:10px 16px;background:var(--ux-surface-2);box-shadow:0 0 0 1px var(--ux-line);font:inherit;font-size:15px;font-weight:700;color:var(--ux-ink);cursor:pointer}
+.mt-chip.on{background:#1e8e3e;color:#fff;box-shadow:none}
+.mt-code{display:flex;align-items:center;justify-content:center;gap:6px;height:66px;border-radius:16px;background:var(--ux-surface-2);box-shadow:inset 0 0 0 2px var(--ux-line);font:800 34px/1 ui-monospace,Consolas,monospace;letter-spacing:3px;margin-bottom:12px}
+.mt-code.ok{box-shadow:inset 0 0 0 2px #1e8e3e}
+.mt-code i{font-style:normal;color:#b6c2d6}
+.mt-keys{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.mt-keys button{height:46px;border:0;border-radius:11px;background:var(--ux-surface-2);box-shadow:0 0 0 1px var(--ux-line),0 2px 0 #cfdaee;font:700 19px/1 inherit;font-family:inherit;color:var(--ux-ink);cursor:pointer;touch-action:manipulation}
+.mt-keys button:active{transform:translateY(2px);box-shadow:0 0 0 1px var(--ux-line)}
+.mt-keys .wide{grid-column:span 2;font-size:15px}
+.mt-qr{text-align:center}
+.mt-qr .box{width:260px;height:260px;margin:4px auto 10px;border-radius:18px;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px var(--ux-line)}
+.mt-qr .box svg{width:236px;height:236px;display:block}
+.mt-qr .box p{margin:0;padding:20px;color:var(--ux-ink-3);font-size:15px;line-height:1.5}
+.mt-qr strong{display:block;font-size:18px}
+.mt-qr small{display:block;font-size:13px;color:var(--ux-ink-3);margin-top:4px;word-break:break-all}
+.mt-acts{display:flex;gap:8px;margin-top:14px}
+.mt-acts button{flex:1;height:50px;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.mt-go{background:#1e8e3e;color:#fff}
+.mt-go:disabled{opacity:.4}
+.mt-alt{background:var(--ux-surface-2);color:var(--ux-ink-2);box-shadow:0 0 0 1px var(--ux-line)}
+.mt-note{grid-column:1/-1;font-size:12px;color:var(--ux-ink-3);margin:0;padding-left:160px}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:760px){.mt-wrap{grid-template-columns:1fr}.mt-qr .box{width:220px;height:220px}.mt-qr .box svg{width:200px;height:200px}}
 @media(max-width:600px){main{padding:20px}.grid{grid-template-columns:repeat(2,1fr);gap:14px}#clock{font-size:42px}.welcome h1{font-size:20px}}
 </style>
 </head>
@@ -83,6 +117,7 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
   </div>
   <nav class="grid" aria-label="허브 터치 메뉴">
     <button class="ux u050 blue" id="showClock" type="button"><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">◷</span><strong>시계</strong><small>시간에 집중하는 화면</small></span></button>
+    <button class="ux u050 meet" id="showMeet" type="button"><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">◉</span><strong>구글 미트</strong><small>QR로 회의 참여</small></span></button>
     <a class="ux u050 mint" href="https://cap89.com/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">⌂</span><strong>CAP89</strong><small>나의 웹 공간</small></span></a>
     <a class="ux u050 peach" href="https://class.yulpo.es.kr/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">▦</span><strong>수업 교실</strong><small>배움이 시작되는 곳</small></span></a>
     <a class="ux u050" href="https://gone.cap89.com/" data-open><span class="u050-card"><span class="u050-glare" aria-hidden="true"></span><i class="u050-orb" aria-hidden="true"></i><span class="u050-ic" aria-hidden="true">◈</span><strong>G-ONE</strong><small>즐겨 찾는 서비스</small></span></a>
@@ -93,10 +128,31 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
 </main>
 
 <section id="viewer" aria-label="사이트 보기"><div id="viewerNote">불러오는 중…</div><iframe id="frame" title="열린 사이트" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe></section>
+<section id="meetView" aria-label="구글 미트 참여">
+  <div class="mt-wrap">
+    <div class="mt-head"><h2>구글 미트</h2><span>회의 코드를 누르면 오른쪽 QR이 바로 바뀝니다</span></div>
+    <div class="mt-panel">
+      <div class="mt-saved" id="mtSaved"></div>
+      <div class="mt-code" id="mtCode" aria-live="polite"></div>
+      <div class="mt-keys" id="mtKeys"></div>
+    </div>
+    <div class="mt-panel mt-qr">
+      <div class="box" id="mtQr"></div>
+      <strong id="mtQrTitle">휴대폰 카메라로 찍어 참여</strong>
+      <small id="mtQrUrl"></small>
+      <div class="mt-acts">
+        <button type="button" class="mt-alt" id="mtNew">새 회의 QR</button>
+        <button type="button" class="mt-go" id="mtOpen" disabled>허브에서 열기</button>
+      </div>
+    </div>
+    <p class="mt-note">허브에는 카메라가 없고 이 화면에서는 구글 로그인·마이크 권한을 줄 수 없어, 통화는 휴대폰·태블릿으로 참여하는 것을 권장합니다. ‘허브에서 열기’를 누른 뒤에는 관리자 화면에서 허브 시작 화면을 다시 전송해야 돌아옵니다.</p>
+  </div>
+</section>
 <section id="clockView" aria-label="큰 시계"><div id="bigClock"></div><div id="bigDate"></div></section>
 <button type="button" class="ux u450-home" id="home" aria-label="처음 화면으로"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.5 13 14 5l9.5 8"/><path d="M7.5 11v11.5h13V11"/><path d="M11.8 22.5v-6h4.4v6"/></svg>HOME</button>
 <button type="button" id="openTop">직접 열기 ↗</button>
 
+<script src="assets/qrcode.js"></script>
 <script>
 (function(){
   function tick(){var d=new Date(),t=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'}),date=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Seoul'});clock.textContent=t;bigClock.textContent=t;document.getElementById('date').textContent=date;bigDate.textContent=date;}
@@ -104,7 +160,7 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
   tick();setInterval(tick,1000);
 
   var viewer=document.getElementById('viewer'),frame=document.getElementById('frame'),note=document.getElementById('viewerNote'),clockView=document.getElementById('clockView'),home=document.getElementById('home'),openTop=document.getElementById('openTop'),current='';
-  function goHome(){viewer.classList.remove('on');clockView.classList.remove('on');home.classList.remove('on');frame.src='about:blank';current='';}
+  function goHome(){meetView.classList.remove('on');viewer.classList.remove('on');clockView.classList.remove('on');home.classList.remove('on');frame.src='about:blank';current='';}
   function openSite(url){current=url;note.textContent='불러오는 중…';note.style.display='grid';frame.src=url;viewer.classList.add('on');home.classList.add('on');}
   frame.addEventListener('load',function(){if(current)note.style.display='none';});
   home.addEventListener('click',goHome);
@@ -113,6 +169,30 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
   document.getElementById('showClock').addEventListener('click',function(){clockView.classList.add('on');home.classList.add('on');});
   document.getElementById('reload').addEventListener('click',function(){location.reload();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Home')goHome();});
+
+  /* 구글 미트: 자주 쓰는 회의는 아래 목록에 추가 {name:'이름',code:'abc-defg-hij'}
+     관리자 화면에서 https://nest.cap89.com/hub.html?meet=abc-defg-hij 를 전송하면 바로 이 화면이 열립니다. */
+  var MEETINGS=[];
+  var meetView=document.getElementById('meetView'),mtCode=document.getElementById('mtCode'),mtKeys=document.getElementById('mtKeys'),mtQr=document.getElementById('mtQr'),mtQrTitle=document.getElementById('mtQrTitle'),mtQrUrl=document.getElementById('mtQrUrl'),mtOpen=document.getElementById('mtOpen'),mtSaved=document.getElementById('mtSaved'),letters='';
+  function norm(v){v=String(v||'').toLowerCase();var m=v.match(/meet\.google\.com\/([a-z]{3}-?[a-z]{4}-?[a-z]{3})/);return (m?m[1]:v).replace(/[^a-z]/g,'').slice(0,10);}
+  function fmt(l){return [l.slice(0,3),l.slice(3,7),l.slice(7,10)];}
+  function meetUrl(l){var p=fmt(l);return 'https://meet.google.com/'+p.join('-');}
+  function drawQr(url,title){var q=qrcode(0,'M');q.addData(url);q.make();mtQr.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});mtQrTitle.textContent=title;mtQrUrl.textContent=url.replace('https://','');}
+  function render(){var p=fmt(letters),slots=[3,4,3],h='';
+    slots.forEach(function(n,i){var part=p[i];for(var k=0;k<n;k++)h+=part[k]?part[k]:'<i>·</i>';if(i<2)h+='<i>-</i>';});
+    mtCode.innerHTML=h;var ok=letters.length===10;mtCode.classList.toggle('ok',ok);mtOpen.disabled=!ok;
+    if(ok)drawQr(meetUrl(letters),'휴대폰 카메라로 찍어 참여');
+    else{mtQr.innerHTML='<p>회의 코드 10자를 입력하면<br>참여용 QR이 나타납니다.</p>';mtQrTitle.textContent='휴대폰 카메라로 찍어 참여';mtQrUrl.textContent='';}
+    mtSaved.querySelectorAll('.mt-chip').forEach(function(c){c.classList.toggle('on',c.dataset.code===letters);});}
+  'qwertyuiopasdfghjklzxcvbnm'.split('').forEach(function(ch){var b=document.createElement('button');b.type='button';b.textContent=ch;b.addEventListener('click',function(){if(letters.length<10){letters+=ch;render();}});mtKeys.appendChild(b);});
+  [['⌫ 지우기',function(){letters=letters.slice(0,-1);}],['전체 삭제',function(){letters='';}]].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='wide';b.textContent=a[0];b.addEventListener('click',function(){a[1]();render();});mtKeys.appendChild(b);});
+  MEETINGS.forEach(function(m){var c=document.createElement('button');c.type='button';c.className='mt-chip';c.textContent=m.name;c.dataset.code=norm(m.code);c.addEventListener('click',function(){letters=c.dataset.code;render();});mtSaved.appendChild(c);});
+  document.getElementById('mtNew').addEventListener('click',function(){letters='';render();drawQr('https://meet.google.com/new','휴대폰으로 새 회의 만들기');});
+  mtOpen.addEventListener('click',function(){if(letters.length===10)location.href=meetUrl(letters);});
+  function showMeet(code){if(code!=null){letters=norm(code);}else if(!letters&&MEETINGS.length){letters=norm(MEETINGS[0].code);}render();meetView.classList.add('on');home.classList.add('on');}
+  document.getElementById('showMeet').addEventListener('click',function(){showMeet();});
+  document.addEventListener('keydown',function(e){if(!meetView.classList.contains('on'))return;if(/^[a-zA-Z]$/.test(e.key)&&letters.length<10){letters+=e.key.toLowerCase();render();}else if(e.key==='Backspace'){letters=letters.slice(0,-1);render();}});
+  var qp=new URLSearchParams(location.search);if(qp.has('meet'))showMeet(qp.get('meet'));else if(qp.get('view')==='meet')showMeet();
 
   /* #050 기울기: 마우스는 따라 기울고, 터치는 누른 자리 쪽으로 눌리듯 기움 */
   var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
