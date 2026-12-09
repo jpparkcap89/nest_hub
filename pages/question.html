@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>오늘의 질문</title>
+<link rel="stylesheet" href="hub-page.css">
+<style>
+.main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 24px;min-height:0}
+.kicker{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;color:var(--sky)}
+.kicker .q{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#7b9bff,#67d2ff);color:#0d1424;font-weight:900}
+.question{font-size:56px;font-weight:900;letter-spacing:-.045em;line-height:1.28;margin:22px 0 26px}
+.question.long{font-size:46px}
+.hintbox{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;padding:14px 22px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:24px;color:var(--ink2);font-weight:600;opacity:0;transform:translateY(10px);transition:opacity 1s,transform 1s}
+.hintbox.show{opacity:1;transform:none}
+.foot{display:flex;justify-content:space-between;font-size:18px;color:var(--ink3);font-weight:700}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="top"><span class="tag">💡 질문으로 시작하는 하루</span><span class="now num" id="now"></span></div>
+  <div class="main">
+    <div class="kicker"><span class="q">?</span><span id="date">오늘의 질문</span></div>
+    <div class="question rise" id="question">불러오는 중…</div>
+    <div class="hintbox" id="hintbox">🔎 <span id="hint"></span></div>
+  </div>
+  <div class="foot"><span>생각을 짝과 나누어 보세요</span><span id="count"></span></div>
+  <div class="offline" id="offline">⚠ 연결이 끊겨 저장된 질문으로 표시 중</div>
+</div>
+<script src="hub-page.js"></script>
+<script>
+(function(){
+  // 주소 예: question.html   ·   question.html?q=오늘 배운 것 중 가장 궁금한 것은?&hint=한 가지만 골라요
+  //         question.html?delay=60 (힌트를 60초 뒤에 보여 줌, 기본 20초)
+  var $=function(id){return document.getElementById(id)};
+  var FALLBACK={questions:[{q:'오늘 가장 궁금한 것은 무엇인가요?',hint:'떠오르는 것을 하나만 골라 봐요'}]};
+  function tickClock(){var k=Hub.kst(),c=Hub.clockText(k);$('now').textContent=c.ap+' '+c.time;$('date').textContent=Hub.dateText(k)+' · 오늘의 질문'}
+  function pick(list){
+    var k=Hub.kst(),md=Hub.pad(k.getMonth()+1)+'-'+Hub.pad(k.getDate()),ymd=k.getFullYear()+'-'+md;
+    var dated=list.filter(function(x){return x.date===ymd||x.date===md});
+    if(dated.length)return {item:dated[0],i:list.indexOf(dated[0])};
+    var pool=list.filter(function(x){return !x.date});if(!pool.length)pool=list;
+    var dayNo=Math.floor(Date.UTC(k.getFullYear(),k.getMonth(),k.getDate())/86400000);
+    var item=pool[dayNo%pool.length];return {item:item,i:list.indexOf(item)};
+  }
+  function show(item,count){
+    $('question').textContent=item.q||'';
+    $('question').classList.toggle('long',(item.q||'').length>42);
+    $('hint').textContent=item.hint||'';
+    $('count').textContent=count||'';
+    var delay=(parseFloat(Hub.param('delay','20'))||0)*1000;
+    if(item.hint)setTimeout(function(){$('hintbox').classList.add('show')},delay);
+  }
+  tickClock();setInterval(tickClock,1000);Hub.reloadAtMidnight();
+  var q=Hub.param('q','');
+  if(q){show({q:q,hint:Hub.param('hint','')})}
+  else Hub.loadJSON(Hub.param('src','data/questions.json'),FALLBACK).then(function(j){
+    var list=(j&&j.questions&&j.questions.length)?j.questions:FALLBACK.questions,p=pick(list);
+    show(p.item,'질문 '+(p.i+1)+' / '+list.length);
+  });
+})();
+</script>
+</body>
+</html>

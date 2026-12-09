@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>학급 전광판</title>
+<link rel="stylesheet" href="hub-page.css">
+<style>
+.main{flex:1;display:flex;align-items:center;min-height:0;padding:10px 0}
+.card{position:relative;width:100%;padding:40px 46px;border-radius:34px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 auto 0 0;width:10px;background:var(--tone,var(--blue))}
+.card .head{display:flex;align-items:center;gap:16px;font-size:28px;font-weight:800;color:var(--tone,var(--blue))}
+.card .ic{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;font-size:40px;background:rgba(255,255,255,.07)}
+.card .text{font-size:54px;font-weight:900;letter-spacing:-.04em;line-height:1.3;margin-top:22px}
+.card .text.long{font-size:44px}
+.dots{display:flex;gap:10px;justify-content:center;margin-top:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.15);transition:all .4s}
+.dots i.on{width:36px;border-radius:999px;background:var(--grad)}
+.fade{animation:fade .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fade{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="top"><span class="tag" id="title">📣 우리 반 소식</span><span class="now num" id="now"></span></div>
+  <div class="main"><div class="card" id="card">
+    <div class="head"><span class="ic" id="icon">📣</span><span id="head">불러오는 중</span></div>
+    <div class="text" id="text"></div>
+  </div></div>
+  <div class="dots" id="dots"></div>
+  <div class="offline" id="offline">⚠ 연결이 끊겨 저장된 소식으로 표시 중</div>
+</div>
+<script src="hub-page.js"></script>
+<script>
+(function(){
+  // 주소 예: board.html   ·   board.html?msg=오늘은 체육복 입는 날|3교시는 과학실&title=3학년 2반&sec=8
+  var $=function(id){return document.getElementById(id)};
+  var TONES={blue:'#7b9bff',mint:'#6fe0c6',amber:'#ffc35a',pink:'#ff7d96',sky:'#67d2ff'};
+  var list=[],i=0,sec=9,timer=null;
+  function tickClock(){var k=Hub.kst(),c=Hub.clockText(k);$('now').textContent=Hub.dateText(k)+' · '+c.ap+' '+c.time}
+  function today(){var k=Hub.kst();return k.getFullYear()+'-'+Hub.pad(k.getMonth()+1)+'-'+Hub.pad(k.getDate())}
+  function render(){
+    if(!list.length)return;
+    var m=list[i%list.length],card=$('card');
+    card.style.setProperty('--tone',TONES[m.tone]||TONES.blue);
+    $('icon').textContent=m.icon||'📣';$('head').textContent=m.title||'알림';
+    $('text').textContent=m.text||'';$('text').classList.toggle('long',(m.text||'').length>40);
+    card.classList.remove('fade');void card.offsetWidth;card.classList.add('fade');
+    $('dots').innerHTML=list.length>1?list.map(function(_,k){return '<i class="'+(k===i%list.length?'on':'')+'"></i>'}).join(''):'';
+  }
+  function start(msgs,title){
+    var t=today();
+    list=msgs.filter(function(m){return !m.until||m.until>=t});
+    if(!list.length)list=[{icon:'🌈',title:'좋은 하루',text:'오늘도 즐겁게 배워요!',tone:'mint'}];
+    $('title').textContent='📣 '+(title||'우리 반 소식');
+    i=0;render();clearInterval(timer);
+    timer=setInterval(function(){i++;render()},Math.max(3,sec)*1000);
+  }
+  function load(){
+    var inline=Hub.param('msg','');
+    sec=parseFloat(Hub.param('sec',''))||sec;
+    if(inline){
+      var tones=['blue','mint','amber','pink'];
+      start(inline.split('|').map(function(t,k){return {icon:'📣',title:'알림',text:t.trim(),tone:tones[k%4]}}),Hub.param('title',''));
+      return;
+    }
+    Hub.loadJSON(Hub.param('src','data/board.json'),{messages:[]}).then(function(j){
+      j=j||{};if(!Hub.param('sec',''))sec=+j.seconds||sec;
+      start(j.messages||[],Hub.param('title','')||j.title);
+    });
+  }
+  tickClock();setInterval(tickClock,1000);load();
+  if(!Hub.param('msg',''))setInterval(load,5*60*1000);
+  Hub.reloadAtMidnight();
+})();
+</script>
+</body>
+</html>

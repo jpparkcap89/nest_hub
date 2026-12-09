@@ -1,0 +1,11 @@
+{
+  "title": "우리 반 소식",
+  "seconds": 9,
+  "note": "until(YYYY-MM-DD)이 지난 소식은 자동으로 빠집니다. icon은 이모지 하나, tone은 blue·mint·amber·pink 중 하나입니다.",
+  "messages": [
+    { "icon": "🌟", "tone": "amber", "title": "오늘의 칭찬", "text": "점심시간에 교실 정리를 먼저 도와준 친구들, 고마워요!" },
+    { "icon": "📚", "tone": "blue", "title": "알림", "text": "독서 기록장은 금요일까지 책상 위에 올려 주세요." },
+    { "icon": "💧", "tone": "mint", "title": "건강", "text": "쉬는 시간마다 물 한 컵! 겨울에도 물을 꼭 마셔요." },
+    { "icon": "🔐", "tone": "pink", "title": "디지털 약속", "text": "내 비밀번호는 나만 알아요. 친구에게도 알려 주지 않아요." }
+  ]
+}

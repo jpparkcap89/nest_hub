@@ -1,0 +1,33 @@
+/* 네스트 허브 전용 페이지 공통 스타일 — 1024×600 가로, 스크롤 없음, 어두운 바탕 */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+:root{
+  --bg:#0d1424;--bg2:#151e33;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);
+  --ink:#eef2ff;--ink2:#c3cce0;--ink3:#8f9bb5;
+  --blue:#7b9bff;--sky:#67d2ff;--mint:#6fe0c6;--amber:#ffc35a;--pink:#ff7d96;
+  --grad:linear-gradient(100deg,#7b9bff 0%,#67d2ff 52%,#ffc35a 100%);
+  --font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  background:
+    radial-gradient(800px 420px at 0% -10%,rgba(123,155,255,.22),transparent 60%),
+    radial-gradient(700px 400px at 110% 115%,rgba(255,195,90,.14),transparent 60%),
+    var(--bg);
+  color:var(--ink);font-family:var(--font);letter-spacing:-.015em;word-break:keep-all;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none;cursor:default;
+}
+.stage{position:relative;width:100vw;height:100vh;padding:28px 36px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;font-size:20px;color:var(--ink3);font-weight:700}
+.top .tag{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2)}
+.top .now{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.num{font-variant-numeric:tabular-nums}
+.bar{height:14px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:inherit;background:var(--grad);transition:width 1s linear}
+.hint{position:absolute;right:24px;bottom:16px;font-size:14px;color:var(--ink3);opacity:.7}
+.offline{position:absolute;left:24px;bottom:16px;font-size:14px;color:var(--amber);display:none}
+.offline.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
