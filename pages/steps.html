@@ -102,7 +102,7 @@ body.finish .cur .name{color:var(--mint)}
   var inline=Hub.param('s',''),setName=Hub.param('set','질문수업'),title=Hub.param('title','');
   if(inline){setup(fromParam(inline),title||'활동 단계')}
   else{
-    Hub.loadJSON(Hub.param('src','data/steps.json'),{sets:{}}).then(function(j){
+    Hub.loadPage('steps','data/steps.json',{sets:{}}).then(function(j){
       var sets=(j&&j.sets)||{},list=sets[setName]||sets[Object.keys(sets)[0]]||[];
       start=Date.now();setup(list.map(function(x){return {name:x.name,min:+x.min||5,icon:x.icon,tip:x.tip}}),title||setName);
     });

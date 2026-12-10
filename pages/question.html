@@ -54,7 +54,7 @@
   tickClock();setInterval(tickClock,1000);Hub.reloadAtMidnight();
   var q=Hub.param('q','');
   if(q){show({q:q,hint:Hub.param('hint','')})}
-  else Hub.loadJSON(Hub.param('src','data/questions.json'),FALLBACK).then(function(j){
+  else Hub.loadPage('questions','data/questions.json',FALLBACK).then(function(j){
     var list=(j&&j.questions&&j.questions.length)?j.questions:FALLBACK.questions,p=pick(list);
     show(p.item,'질문 '+(p.i+1)+' / '+list.length);
   });

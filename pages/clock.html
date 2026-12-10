@@ -59,7 +59,6 @@
     {name:'3교시',start:'10:50',end:'11:30',icon:'📙'},{name:'4교시',start:'11:40',end:'12:20',icon:'📕'},
     {name:'점심시간',start:'12:20',end:'13:10',icon:'🍚'},{name:'5교시',start:'13:10',end:'13:50',icon:'📓'},
     {name:'6교시',start:'14:00',end:'14:40',icon:'📔'}]}};
-  var src=Hub.param('src','data/schedule.json');
   var data=FALLBACK,blocks=[],setName='';
   var $=function(id){return document.getElementById(id)};
 
@@ -111,7 +110,7 @@
       var s=+ch.dataset.s,e=+ch.dataset.e;ch.classList.toggle('cur',nowM>=s&&nowM<e);ch.classList.toggle('done',nowM>=e);
     });
   }
-  function load(){return Hub.loadJSON(src,FALLBACK).then(function(j){data=j||FALLBACK;build();tick()})}
+  function load(){return Hub.loadPage('schedule','data/schedule.json',FALLBACK).then(function(j){data=j||FALLBACK;build();tick()})}
   load();setInterval(tick,1000);setInterval(load,10*60*1000);Hub.reloadAtMidnight();
 })();
 </script>

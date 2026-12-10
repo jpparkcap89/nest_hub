@@ -38,7 +38,8 @@ Nest Hub 2세대 7인치에 웹사이트를 전송하고, PC·아이폰·아이�
 | `index.html`, `assets/` | 관리자 화면 |
 | `hub.html` | 인증 정보가 없는 공개 허브 터치 화면 |
 | `pages/` | 허브 전용 자동 실행 페이지 (시정표 시계·수업 타이머·활동 단계·오늘의 질문·학급 전광판), 안내·주소 만들기는 `pages/index.html` |
-| `pages/data/` | 위 페이지가 읽는 시정표·질문·전광판·활동 JSON |
+| `pages/data/` | 위 페이지의 기본 예시 JSON. 실제 내용은 관리 화면 ‘📝 페이지 내용’ 탭에서 고쳐 서버(PageData 시트)에 저장 |
+| `assets/pagedata.js` | 관리 화면 ‘페이지 내용’ 탭 (GAS 2.5.0 필요) |
 | `assets/qrcode.js` | QR 생성 라이브러리 (Kazuhiko Arase, MIT) |
 | `gas/Code.gs` | 인증·기기·예약·명령 대기열 백엔드 |
 | `agent.py` | CATT 명령 실행 및 결과 전송 |

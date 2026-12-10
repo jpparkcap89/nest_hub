@@ -261,3 +261,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .u070-bar{position:absolute;left:16px;right:16px;bottom:0;height:2px;border-radius:2px;background:var(--c);opacity:.5;transform-origin:0 50%;transform:scaleX(var(--left,1))}
 .u070-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .u070-empty{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:13px;font-weight:650;color:var(--ux-ink-3);transition:opacity .3s}
+
+/* 페이지 내용 탭 (pagedata.js) */
+.pd-pick{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.pd-pick button{position:relative;padding:10px 16px;border-radius:var(--r-pill);border:1px solid var(--hairline);background:var(--field);color:var(--ink);font-weight:750;cursor:pointer}
+.pd-pick button[aria-pressed="true"]{background:var(--primary);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(59,99,246,.25)}
+.pd-pick button.pd-dot::after{content:"";position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:#ff9f43}
+.pd-editor{display:grid;gap:12px;margin-top:10px}
+.pd-help{margin:4px 0 0;font-size:14px}
+.pd-field{display:grid;gap:6px;min-width:0}
+.pd-field label{font-size:13px;font-weight:750;color:var(--muted)}
+.pd-sub{margin:8px 0 -4px;font-weight:800;font-size:14px}
+.pd-setbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.pd-setbar .pd-field{flex:1 1 220px}
+.pd-setbtns{display:flex;flex-wrap:wrap;gap:8px}
+.pd-setbtns button,.pd-rowbtns button,.pd-add{min-height:40px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--hairline);background:var(--field);color:var(--primary);font-weight:750;cursor:pointer}
+.pd-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.pd-week select{min-height:42px;padding:6px 8px}
+.pd-table{display:grid;gap:8px;overflow-x:auto}
+.pd-tr{display:grid;gap:8px;align-items:center;min-width:720px}
+.pd-th span{font-size:12.5px;font-weight:800;color:var(--muted);padding-left:4px}
+.pd-tr input,.pd-tr select{min-height:42px!important;padding:8px 10px!important}
+.pd-rowbtns{display:flex;gap:4px}
+.pd-rowbtns button{min-height:38px;width:38px;padding:0}
+.pd-rowbtns .pd-del{color:#d64561}
+.pd-add{justify-self:start;margin-top:4px}
+#pdPreview{align-self:center}
+@media (max-width:720px){.pd-week{grid-template-columns:repeat(4,minmax(0,1fr))}}

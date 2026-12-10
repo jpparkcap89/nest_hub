@@ -64,7 +64,7 @@
       start(inline.split('|').map(function(t,k){return {icon:'📣',title:'알림',text:t.trim(),tone:tones[k%4]}}),Hub.param('title',''));
       return;
     }
-    Hub.loadJSON(Hub.param('src','data/board.json'),{messages:[]}).then(function(j){
+    Hub.loadPage('board','data/board.json',{messages:[]}).then(function(j){
       j=j||{};if(!Hub.param('sec',''))sec=+j.seconds||sec;
       start(j.messages||[],Hub.param('title','')||j.title);
     });

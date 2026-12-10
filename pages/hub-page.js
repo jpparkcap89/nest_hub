@@ -36,6 +36,25 @@
       .then(function(j){store(key,j);setOffline(false);return j})
       .catch(function(){setOffline(true);return store(key)||fallback});
   }
+  // 관리 화면 '페이지 내용' 탭에서 저장한 내용을 먼저 읽고, 저장된 것이 없으면 data/*.json을 씁니다.
+  // 주소에 ?src=파일.json 을 주면 그 파일만 읽습니다.
+  var ENDPOINT='https://script.google.com/macros/s/AKfycbxFJ7fybwCSlFZJBIXkra6Lve0Op1NX4hL6Npc8FgwnT44TTjgWR-TnPrH3BJxd_ckJ/exec';
+  function loadPage(key,localUrl,fallback){
+    var src=param('src','');
+    if(src)return loadJSON(src,fallback);
+    var ckey='hubpage:server:'+key;
+    return fetch(ENDPOINT+'?page='+encodeURIComponent(key)+'&t='+Date.now(),{redirect:'follow',cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(function(j){
+        if(j&&j.ok&&j.data&&typeof j.data==='object'){store(ckey,j.data);setOffline(false);return j.data}
+        return loadJSON(localUrl,fallback);                       // 아직 저장한 내용이 없음
+      })
+      .catch(function(){
+        var cached=store(ckey);
+        if(cached){setOffline(true);return cached}
+        return loadJSON(localUrl,fallback);
+      });
+  }
   function setOffline(on){
     var el=document.getElementById('offline');
     if(el)el.classList.toggle('on',!!on);
@@ -63,5 +82,5 @@
   // 허브에 이 페이지를 바로 전송했을 때 10분 뒤 캐스트가 끝나지 않게 합니다 (허브에서만 동작)
   (function(){var s=document.createElement('script');s.src=new URL('../assets/cast-keepalive.js',(document.currentScript&&document.currentScript.src)||location.href).href;(document.head||document.documentElement).appendChild(s);})();
   window.Hub={kst:kst,pad:pad,hhmm:hhmm,clockText:clockText,dateText:dateText,mmss:mmss,
-    param:param,loadJSON:loadJSON,reloadAtMidnight:reloadAtMidnight,beep:beep,store:store};
+    param:param,loadJSON:loadJSON,loadPage:loadPage,reloadAtMidnight:reloadAtMidnight,beep:beep,store:store};
 })();
