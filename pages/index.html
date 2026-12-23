@@ -53,6 +53,7 @@ h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text
   </div>
 </div>
 <div class="toast" id="toast">주소를 복사했어요</div>
+<script src="../assets/ask.js"></script>
 <script>
 (function(){
   var base=new URL('./',location.href).href;
@@ -88,7 +89,7 @@ h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text
     function update(load){var u=url();code.textContent=u;a.href=u;if(load)frame.src=u}
     f.addEventListener('input',function(){update(false);clearTimeout(t);t=setTimeout(function(){update(true)},700)});
     c.querySelector('button').addEventListener('click',function(){
-      var u=url();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(toast,function(){prompt('주소를 복사하세요',u)});
+      var u=url();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(toast,function(){jpAsk({title:'자동 복사가 막혀 있습니다. 아래 주소를 직접 복사하세요.',value:u,readonly:true,yes:'닫기',no:'취소'})});
     });
     grid.appendChild(c);update(true);
   });

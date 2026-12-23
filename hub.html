@@ -161,6 +161,7 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
 <button type="button" class="ux u450-home" id="home" aria-label="처음 화면으로"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.5 13 14 5l9.5 8"/><path d="M7.5 11v11.5h13V11"/><path d="M11.8 22.5v-6h4.4v6"/></svg>HOME</button>
 
 <script src="assets/cast-keepalive.js"></script>
+<script src="assets/hub-live.js"></script>
 <script src="assets/qrcode.js"></script>
 <script src="assets/nest-kb.js" defer></script>
 <script>
@@ -170,12 +171,14 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
   tick();setInterval(tick,1000);
 
   var viewer=document.getElementById('viewer'),frame=document.getElementById('frame'),note=document.getElementById('viewerNote'),clockView=document.getElementById('clockView'),home=document.getElementById('home'),current='';
-  function goHome(){meetView.classList.remove('on');viewer.classList.remove('on');clockView.classList.remove('on');home.classList.remove('on');frame.src='about:blank';current='';}
-  function openSite(url){current=url;note.textContent='불러오는 중…';note.style.display='grid';frame.src=url;viewer.classList.add('on');home.classList.add('on');}
+  function goHome(){meetView.classList.remove('on');viewer.classList.remove('on');clockView.classList.remove('on');home.classList.remove('on');frame.src='about:blank';current='';changed();}
+  function openSite(url){current=url;note.textContent='불러오는 중…';note.style.display='grid';frame.src=url;viewer.classList.add('on');home.classList.add('on');changed();}
+  function showClock(){clockView.classList.add('on');home.classList.add('on');changed();}
+  var live=null;function changed(){if(live)live.changed();}
   frame.addEventListener('load',function(){if(current)note.style.display='none';});
   home.addEventListener('click',goHome);
   document.querySelector('nav.grid').addEventListener('click',function(e){var a=e.target.closest('[data-open]');if(!a)return;e.preventDefault();openSite(a.href);});
-  document.getElementById('showClock').addEventListener('click',function(){clockView.classList.add('on');home.classList.add('on');});
+  document.getElementById('showClock').addEventListener('click',showClock);
   document.getElementById('reload').addEventListener('click',function(){location.reload();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Home')goHome();});
 
@@ -198,7 +201,7 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
   MEETINGS.forEach(function(m){var c=document.createElement('button');c.type='button';c.className='mt-chip';c.textContent=m.name;c.dataset.code=norm(m.code);c.addEventListener('click',function(){letters=c.dataset.code;render();});mtSaved.appendChild(c);});
   document.getElementById('mtNew').addEventListener('click',function(){letters='';render();drawQr('https://meet.google.com/new','휴대폰으로 새 회의 만들기');});
   mtOpen.addEventListener('click',function(){if(letters.length===10)location.href=meetUrl(letters);});
-  function showMeet(code){if(code!=null){letters=norm(code);}else if(!letters&&MEETINGS.length){letters=norm(MEETINGS[0].code);}render();meetView.classList.add('on');home.classList.add('on');}
+  function showMeet(code){if(code!=null){letters=norm(code);}else if(!letters&&MEETINGS.length){letters=norm(MEETINGS[0].code);}render();meetView.classList.add('on');home.classList.add('on');changed();}
   var showMeetBtn=document.getElementById('showMeet');if(showMeetBtn)showMeetBtn.addEventListener('click',function(){showMeet();});
   document.addEventListener('keydown',function(e){if(!meetView.classList.contains('on'))return;if(/^[a-zA-Z]$/.test(e.key)&&letters.length<10){letters+=e.key.toLowerCase();render();}else if(e.key==='Backspace'){letters=letters.slice(0,-1);render();}});
   var qp=new URLSearchParams(location.search);if(qp.has('meet'))showMeet(qp.get('meet'));else if(qp.get('view')==='meet')showMeet();
@@ -228,6 +231,24 @@ footer{font-size:12px;color:var(--ux-ink-3);margin-top:22px}
     fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'hubExit',device:deviceId()}),redirect:'follow'}).then(function(r){return r.json();})
     .then(function(r){if(!r.ok)throw Error(r.error);ghMsg.innerHTML='접수했어요. 잠시 뒤(10초~1분) 구글 홈 화면으로 돌아갑니다.<br>PC의 에이전트가 켜져 있어야 합니다.';ghYes.style.display='none';ghNo.textContent='닫기';})
     .catch(function(e){ghMsg.textContent='요청하지 못했어요: '+(e.message||'네트워크 오류');ghYes.disabled=false;});});
+
+  /* 관리 화면 '지금 허브 화면': 허브에서는 상태를 알리고 원격 조작을 받습니다.
+     관리 화면 안의 미리보기(?preview=1)에서는 허브 상태를 그대로 따라 그리고, 누른 버튼은 허브로 보낼 명령으로 바꿉니다. */
+  function liveState(){return clockView.classList.contains('on')?{view:'clock'}:meetView.classList.contains('on')?{view:'meet',code:letters}:viewer.classList.contains('on')?{view:'site',url:current}:{view:'home'};}
+  function same(a,b){return a.view===b.view&&(a.url||'')===(b.url||'')&&(a.code||'')===(b.code||'');}
+  function follow(s){if(same(liveState(),s))return;goHome();if(s.view==='clock')showClock();else if(s.view==='meet')showMeet(s.code||'');else if(s.view==='site'&&/^https?:\/\//i.test(s.url||''))openSite(s.url);}
+  if(window.parent!==window&&qp.get('preview')==='1'){
+    frame.removeAttribute('allow');frame.style.pointerEvents='none';
+    window.addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==window.parent||!e.data||!e.data.jpHubState)return;follow(e.data.jpHubState);});
+    document.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();
+      var t=e.target.closest('a,button'),m=null;if(!t)return;
+      if(t.id==='home')m={op:'home'};else if(t.id==='showClock')m={op:'clock'};else if(t.id==='reload')m={op:'reload'};else if(t.id==='googleHome')m={op:'exit'};else if(t.hasAttribute('data-open'))m={op:'open',url:t.href};
+      window.parent.postMessage({jpHubTap:m||{op:'none'}},location.origin);},true);
+    window.parent.postMessage({jpHubReady:true},location.origin);
+  }else{
+    try{var next=sessionStorage.getItem('jpHubNext');sessionStorage.removeItem('jpHubNext');if(next)follow(JSON.parse(next));}catch(_){}
+    live=window.JPHubLive&&JPHubLive.start(liveState,function(c){if(c.op==='home')goHome();else if(c.op==='reload')location.reload();else if(c.op==='clock')follow({view:'clock'});else if(c.op==='open')follow({view:'site',url:c.url});});
+  }
 
   /* #050 기울기: 마우스는 따라 기울고, 터치는 누른 자리 쪽으로 눌리듯 기움 */
   var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;

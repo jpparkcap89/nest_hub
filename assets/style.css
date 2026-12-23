@@ -288,3 +288,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .pd-add{justify-self:start;margin-top:4px}
 #pdPreview{align-self:center}
 @media (max-width:720px){.pd-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* 지금 허브 화면 (실시간 미리보기) */
+.stack{display:grid;gap:22px;align-content:start;min-width:0}
+.live-status{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;font-weight:700;line-height:1.5}
+.live-status::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#f0a43a}
+.live-status[data-s=on]::before{background:#1fb87a}
+.live-status[data-s=off]::before{background:#94a1b8}
+.live-stage{position:relative;aspect-ratio:1024/600;overflow:hidden;border-radius:16px;background:#101a2e;box-shadow:0 0 0 8px #e6ebf5,0 18px 34px -20px rgba(36,50,74,.5);margin:8px}
+[data-theme=dark] .live-stage{box-shadow:0 0 0 8px #2b3750}
+.live-stage iframe{position:absolute;left:0;top:0;width:1024px;height:600px;border:0;transform-origin:0 0;background:#fff}
+.live-stage:fullscreen{border-radius:0;margin:0;box-shadow:none;aspect-ratio:auto}
+.live-off{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:20px;text-align:center;background:#101a2e;color:#dbe4f5;font-size:15px;font-weight:700}
+.live-off[hidden]{display:none}
+.live-acts{flex-wrap:wrap;margin-top:18px}
+.live-open{display:flex;gap:8px;margin-top:12px}
+.live-open input{flex:1;min-width:0;margin:0}
+.live-open button{flex:none;margin:0}

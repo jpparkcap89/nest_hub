@@ -83,9 +83,9 @@
       const bar=el('div',{class:'pd-setbar'},[
         field(P.setLabel+' 고르기',sel),
         el('div',{class:'pd-setbtns'},[
-          btn('＋ 새 '+P.setLabel,()=>{const n=prompt('새 '+P.setLabel+' 이름 (예: '+(k==='schedule'?'단축수업':'모둠활동')+')');if(!n||!n.trim())return;const nm=n.trim().slice(0,20);if(d.sets[nm])return notify('같은 이름이 있습니다.',true);d.sets[nm]=setSel[k]&&d.sets[setSel[k]]&&confirm('지금 고른 ‘'+setSel[k]+'’ 내용을 복사해서 만들까요?\n(취소를 누르면 빈 '+P.setLabel+'로 만듭니다)')?clone(d.sets[setSel[k]]):[];setSel[k]=nm;mark();paint();}),
-          btn('이름 바꾸기',()=>{const old=setSel[k];if(!old)return;const n=prompt('새 이름',old);if(!n||!n.trim()||n.trim()===old)return;const nm=n.trim().slice(0,20);if(d.sets[nm])return notify('같은 이름이 있습니다.',true);const o={};Object.keys(d.sets).forEach(x=>o[x===old?nm:x]=d.sets[x]);d.sets=o;if(d.days)Object.keys(d.days).forEach(w=>{if(d.days[w]===old)d.days[w]=nm;});setSel[k]=nm;mark();paint();}),
-          btn('삭제',()=>{const old=setSel[k];if(!old)return;if(Object.keys(d.sets).length<2)return notify('하나는 남겨 두어야 합니다.',true);if(!confirm('‘'+old+'’을(를) 지울까요?'))return;delete d.sets[old];if(d.days)Object.keys(d.days).forEach(w=>{if(d.days[w]===old)delete d.days[w];});setSel[k]='';mark();paint();})
+          btn('＋ 새 '+P.setLabel,async()=>{const n=await jpAsk({title:'새 '+P.setLabel+' 이름',value:'',hint:'예: '+(k==='schedule'?'단축수업':'모둠활동'),max:20,yes:'만들기'});if(!n||!n.trim())return;const nm=n.trim().slice(0,20);if(d.sets[nm])return notify('같은 이름이 있습니다.',true);const copy=setSel[k]&&d.sets[setSel[k]]?await jpAsk({title:'‘'+setSel[k]+'’ 내용을 복사해서 만들까요?',yes:'복사해서 만들기',no:'빈 채로 만들기'}):false;if(copy===null)return;d.sets[nm]=copy?clone(d.sets[setSel[k]]):[];setSel[k]=nm;mark();paint();}),
+          btn('이름 바꾸기',async()=>{const old=setSel[k];if(!old)return;const n=await jpAsk({title:'‘'+old+'’의 새 이름',value:old,max:20,yes:'바꾸기'});if(!n||!n.trim()||n.trim()===old)return;const nm=n.trim().slice(0,20);if(d.sets[nm])return notify('같은 이름이 있습니다.',true);const o={};Object.keys(d.sets).forEach(x=>o[x===old?nm:x]=d.sets[x]);d.sets=o;if(d.days)Object.keys(d.days).forEach(w=>{if(d.days[w]===old)d.days[w]=nm;});setSel[k]=nm;mark();paint();}),
+          btn('삭제',async()=>{const old=setSel[k];if(!old)return;if(Object.keys(d.sets).length<2)return notify('하나는 남겨 두어야 합니다.',true);if(!await jpAsk({title:'‘'+old+'’을(를) 지울까요?',sub:'저장을 눌러야 허브에 반영됩니다.',yes:'지우기',danger:true}))return;delete d.sets[old];if(d.days)Object.keys(d.days).forEach(w=>{if(d.days[w]===old)delete d.days[w];});setSel[k]='';mark();paint();})
         ])]);
       box.append(bar);
       if(k==='schedule'){
@@ -165,7 +165,7 @@
   document.querySelectorAll('#pdPick button').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.k;paint();}));
   $('pdSave').addEventListener('click',save);
   $('pdReset').addEventListener('click',()=>{const k=cur;const from=draft[k]&&draft[k]._from;draft[k]=JSON.parse(saved[k]);draft[k]._from=from;paint();});
-  $('pdDefault').addEventListener('click',async()=>{if(!confirm('저장소의 기본 예시로 바꿀까요? (저장을 눌러야 허브에 반영됩니다)'))return;const k=cur,d=normalize(k,await fileDefault(k));if(k==='questions')d.questions.forEach(x=>x.date=qDateIn(x.date));d._from=draft[k]&&draft[k]._from;draft[k]=d;paint();});
+  $('pdDefault').addEventListener('click',async()=>{if(!await jpAsk({title:'기본 예시로 바꿀까요?',sub:'지금 고치던 내용이 사라집니다. 저장을 눌러야 허브에 반영됩니다.',yes:'바꾸기'}))return;const k=cur,d=normalize(k,await fileDefault(k));if(k==='questions')d.questions.forEach(x=>x.date=qDateIn(x.date));d._from=draft[k]&&draft[k]._from;draft[k]=d;paint();});
   const tab=$('tab-pages');if(tab)tab.addEventListener('click',()=>{if(!server)load();});
   window.addEventListener('beforeunload',e=>{if(Object.keys(PAGES).some(k=>draft[k]&&dirty(k))){e.preventDefault();e.returnValue='';}});
 })();

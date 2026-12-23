@@ -81,6 +81,16 @@
   }
   // 허브에 이 페이지를 바로 전송했을 때 10분 뒤 캐스트가 끝나지 않게 합니다 (허브에서만 동작)
   (function(){var s=document.createElement('script');s.src=new URL('../assets/cast-keepalive.js',(document.currentScript&&document.currentScript.src)||location.href).href;(document.head||document.documentElement).appendChild(s);})();
+  // 관리 화면에 '지금 이 페이지가 떠 있음'을 알리고 원격 조작을 받습니다 (허브에 직접 전송했을 때만 동작)
+  (function(){
+    var s=document.createElement('script');s.src=new URL('../assets/hub-live.js',(document.currentScript&&document.currentScript.src)||location.href).href;
+    s.onload=function(){JPHubLive.start(function(){return {view:'page',url:location.href.split('#')[0]};},function(c){
+      if(c.op==='reload')return location.reload();
+      try{sessionStorage.setItem('jpHubNext',JSON.stringify(c.op==='clock'?{view:'clock'}:c.op==='open'?{view:'site',url:c.url}:{view:'home'}));}catch(e){}
+      location.href=new URL('/hub.html',location.href).href+'#device='+JPHubLive.deviceId();
+    });};
+    (document.head||document.documentElement).appendChild(s);
+  })();
   window.Hub={kst:kst,pad:pad,hhmm:hhmm,clockText:clockText,dateText:dateText,mmss:mmss,
     param:param,loadJSON:loadJSON,loadPage:loadPage,reloadAtMidnight:reloadAtMidnight,beep:beep,store:store};
 })();

@@ -32,7 +32,7 @@ function googleIdAuth_(t){
   cache.put(ck,email,Math.max(1,Math.min(21600,Math.floor((exp-Date.now())/1000)-30)));return email;
 }
 function doGet(e){
- if(e && e.parameter && e.parameter.health==='1')return json_({ok:true,service:'JP Nest Hub Manager',version:'2.5.0'});
+ if(e && e.parameter && e.parameter.health==='1')return json_({ok:true,service:'JP Nest Hub Manager',version:'2.6.0'});
  if(e && e.parameter && e.parameter.hub==='menu')return json_({ok:true,data:hubMenu_()});
  if(e && e.parameter && e.parameter.page){try{return json_({ok:true,data:pageData_(String(e.parameter.page))});}catch(err){return json_({ok:false,error:String(err.message||err)});}}
  try{assertAdmin_();return HtmlService.createHtmlOutputFromFile('Admin').setTitle('JP Nest Hub Manager').addMetaTag('viewport','width=device-width, initial-scale=1');}
@@ -40,7 +40,7 @@ function doGet(e){
 }
 function adminApi(r){assertAdmin_();if(!r||['poll','ack'].includes(r.action))throw Error('지원하지 않는 관리자 요청');return api_(r,true);}
 // nest.cap89.com 관리자 요청은 idToken(구글 로그인)으로 인증하고, 사용자 이메일을 화면에 표시합니다.
-function doPost(e) { try {if(!e||!e.postData||e.postData.contents.length>60000)throw Error('요청 크기 오류');const request=JSON.parse(e.postData.contents);if(request.action==='hubMenu')return json_({ok:true,data:hubMenu_()});if(request.action==='hubExit')return json_({ok:true,data:hubExit_(request.device)});const g=['poll','ack'].includes(request.action)?false:googleIdAuth_(request.idToken);return json_({ok:true,data:api_(request,g)});}catch(err){return json_({ok:false,error:String(err.message||err)});} }
+function doPost(e) { try {if(!e||!e.postData||e.postData.contents.length>60000)throw Error('요청 크기 오류');const request=JSON.parse(e.postData.contents);if(request.action==='hubMenu')return json_({ok:true,data:hubMenu_()});if(request.action==='hubExit')return json_({ok:true,data:hubExit_(request.device)});if(request.action==='hubSync')return json_({ok:true,data:hubSync_(request)});const g=['poll','ack'].includes(request.action)?false:googleIdAuth_(request.idToken);return json_({ok:true,data:api_(request,g)});}catch(err){return json_({ok:false,error:String(err.message||err)});} }
 function json_(v){return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);}
 function hash_(s){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8).map(b=>('0'+((b+256)%256).toString(16)).slice(-2)).join('');}
 function auth_(r,role){const h=PropertiesService.getScriptProperties().getProperty(role+'_V2_KEY_SHA256');if(!h||typeof r.key!=='string'||r.key.length<32||hash_(r.key)!==h)throw Error('인증 실패: 관리자 또는 에이전트 키를 확인하세요.');}
@@ -66,7 +66,7 @@ function ensureSheet_(n){const db=SpreadsheetApp.openById(DB_ID);let s=db.getShe
 function cleanHub_(list){if(!Array.isArray(list)||list.length>12)throw Error('사이트는 12개까지 등록할 수 있습니다.');return list.map((x,i)=>{x=x||{};const icon=String(x.icon||'◇').trim().slice(0,4)||'◇';if(/^[=+@\-]/.test(icon))throw Error('아이콘을 확인하세요.');return {id:x.id?String(x.id).slice(0,60):id_(),name:text_(x.name,30),sub:x.sub?text_(x.sub,40):'',url:url_(x.url),icon,color:HUB_COLORS.includes(x.color)?x.color:'',order:i+1};});}
 // 화면 전송(수동·예약)은 먼저 '전송 종료'를 넣어 허브를 기본 화면으로 돌린 뒤 전송합니다. 다른 화면이 떠 있으면 전송이 무시되는 문제 대응. (자동 재전송은 화면 유지용이라 제외)
 // 허브에서 시작 화면 주소를 전송할 때 기기 ID를 해시(#)로 붙여, 허브의 '구글 홈으로' 버튼이 어느 기기를 종료할지 알게 합니다.
-function tagHub_(url,id){return /^https:\/\/nest\.cap89\.com\/hub\.html/i.test(url)?url.split('#')[0]+'#device='+id:url;}
+function tagHub_(url,id){return /^https:\/\/nest\.cap89\.com\/(hub\.html|pages\/)/i.test(url)?url.split('#')[0]+'#device='+id:url;}
 function stopDevice_(d,schedules,commands){d.recastMinutes=0;d.nextCast=0;schedules.filter(s=>s.deviceId===d.id).forEach(s=>s.enabled=false);commands.filter(c=>c.deviceId===d.id&&c.status==='queued'&&c.action==='cast').forEach(c=>c.status='cancelled');}
 // 허브 화면의 '구글 홈으로' 버튼: 로그인 없이 기기 ID(추측하기 어려운 UUID)로 전송 종료만 요청할 수 있습니다.
 function hubExit_(deviceId){
@@ -77,8 +77,30 @@ function hubExit_(deviceId){
     stopDevice_(d,schedules,commands);enqueue_(commands,d.id,'stop',{ip:d.ip},'hubExit:'+d.id+':'+Date.now());save_('Devices',devices);save_('Schedules',schedules);save_('Commands',commands);cache.put(ck,'1',20);return {queued:true};}
   finally{lock.releaseLock();}
 }
+// ── 실시간 화면 보기·원격 조작 ── 시트 대신 캐시만 써서 가볍게 처리합니다.
+// 허브는 기기 ID로 자기 상태를 알리고 명령을 받아 가며, 상태 조회(live)와 명령(remote)은 구글 로그인한 관리자만 할 수 있습니다.
+const LIVE_VIEWS=['home','clock','meet','site','page'],REMOTE_OPS=['home','clock','reload','open'];
+function knownDevice_(id){
+  if(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))throw Error('기기를 찾을 수 없습니다.');
+  const cache=CacheService.getScriptCache(),ck='dev:'+id;if(cache.get(ck))return id;
+  if(!rows_('Devices').some(d=>d.id===id))throw Error('기기를 찾을 수 없습니다.');cache.put(ck,'1',600);return id;
+}
+function hubSync_(r){
+  const id=knownDevice_(r.device),cache=CacheService.getScriptCache(),s=r.state||{},now=Date.now();let url='';try{if(s.url)url=url_(s.url);}catch(_){}
+  cache.put('live:'+id,JSON.stringify({view:LIVE_VIEWS.includes(s.view)?s.view:'home',url,code:String(s.code||'').replace(/[^a-z]/g,'').slice(0,10),t:now}),600);
+  const after=Number(r.after),cmds=r.after===null||!Number.isFinite(after)?[]:JSON.parse(cache.get('ctl:'+id)||'[]').filter(c=>c.n>after);
+  return {now,watch:Boolean(cache.get('watch:'+id)),cmds};
+}
+function live_(r){const id=knownDevice_(r.deviceId),cache=CacheService.getScriptCache();cache.put('watch:'+id,'1',45);return {live:JSON.parse(cache.get('live:'+id)||'null'),now:Date.now()};}
+function remote_(r){
+  const id=knownDevice_(r.deviceId);if(!REMOTE_OPS.includes(r.op))throw Error('지원하지 않는 조작입니다.');const c={op:r.op};if(r.op==='open')c.url=url_(r.url);
+  const lock=LockService.getScriptLock();if(!lock.tryLock(10000))throw Error('처리 중입니다. 잠시 후 다시 시도하세요.');
+  try{const cache=CacheService.getScriptCache(),list=JSON.parse(cache.get('ctl:'+id)||'[]');c.n=Math.max(Date.now(),list.length?list[list.length-1].n+1:0);cache.put('ctl:'+id,JSON.stringify(list.concat(c).slice(-5)),120);return {n:c.n};}
+  finally{lock.releaseLock();}
+}
 function api_(r,googleAuthorized){
   const agent=['poll','ack'].includes(r.action);if(agent)auth_(r,'AGENT');else{if(!googleAuthorized)throw Error('Google 관리자 인증이 필요합니다.');if(googleAuthorized===true)assertAdmin_();}
+  if(r.action==='live')return live_(r);if(r.action==='remote')return remote_(r);
   const who=typeof googleAuthorized==='string'?googleAuthorized:'';
   const lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('처리 중입니다. 잠시 후 다시 시도하세요.');
   try {

@@ -20,3 +20,15 @@ const hc=admin('command',{deviceId:d.id,command:'cast',url:'https://nest.cap89.c
 assert.match(post({action:'hubExit',device:'nope'}).error,/다시 전송/);assert.match(post({action:'hubExit',device:crypto.randomUUID()}).error,/찾을 수 없/);
 assert.equal(post({action:'hubExit',device:d.id}).data.queued,true);assert.equal(post({action:'hubExit',device:d.id}).data.repeat,true);assert.equal(agent('poll').action,'stop');
 console.log('통과: 허브 메뉴 편집·허브 구글 홈 복귀 ·  구글 로그인(허용 이메일·aud·인증 캐시·에이전트 분리)· 인증·역할 분리·IP/URL 검증·수식 차단·중복 접수·명령 수신/완료·종료 시 반복 및 예약 중지');
+// 실시간 화면 보기·원격 조작 (2.6.0)
+{const x=admin('saveDevice',{device:{name:'실시간 허브',ip:'192.168.0.63'}}),sync=(after,s)=>post({action:'hubSync',device:x.id,after,state:s});
+assert.match(post({action:'hubSync',device:crypto.randomUUID()}).error,/기기를 찾을 수 없습니다/);
+assert.match(post({action:'live',deviceId:x.id}).error,/구글 로그인이 필요/);assert.match(post({action:'remote',deviceId:x.id,op:'home'}).error,/구글 로그인이 필요/);
+assert.equal(admin('live',{deviceId:x.id}).live,null);
+const first=sync(null,{view:'site',url:'https://cap89.com/'});assert.equal(first.data.watch,true);assert.equal(first.data.cmds.length,0);
+assert.equal(admin('live',{deviceId:x.id}).live.url,'https://cap89.com/');
+admin('remote',{deviceId:x.id,op:'open',url:'https://example.com/'});admin('remote',{deviceId:x.id,op:'home'});
+const got=sync(first.data.now-1,{view:'x',url:'javascript:alert(1)'}).data.cmds;assert.deepEqual(got.map(c=>c.op),['open','home']);assert.ok(got[1].n>got[0].n);
+assert.equal(sync(got[1].n,{}).data.cmds.length,0);assert.equal(sync(null,{}).data.cmds.length,0);assert.equal(admin('live',{deviceId:x.id}).live.url,'');
+assert.throws(()=>admin('remote',{deviceId:x.id,op:'open',url:'javascript:alert(1)'}));assert.throws(()=>admin('remote',{deviceId:x.id,op:'shell'}),/지원하지 않는/);
+assert.match(ctx.tagHub_('https://nest.cap89.com/pages/clock.html','abc'),/#device=abc$/);console.log('실시간 보기·원격 조작 검사 통과');}
